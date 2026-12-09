@@ -6,7 +6,7 @@ const tongDe = DE_ONLINE.reduce((s, d) => s + d.so, 0);
 const tongChuong = LOP.reduce((s, l) => s + l.chuong.length, 0);
 const tongCT = LOP.reduce((s, l) => s + l.chuong.reduce((a, c) => a + c.congThuc.length, 0), 0);
 const bang = [
-  { href: '5-cau-moi-ngay/', ten: '5 câu mỗi ngày', mo: 'Mỗi ngày 5 câu mới · 3 mức: Cơ bản, Vận dụng, Nâng cao · có đáp án, in được phiếu', icon: '🗓️', mau: '#7c3aed', mau2: '#a855f7', nhan: 'Hôm nay' },
+  { href: '5-cau-moi-ngay/', ten: 'Một đề mỗi ngày', mo: 'Mỗi ngày 5 câu mới · 3 mức: Cơ bản, Vận dụng, Nâng cao · có đáp án, in được phiếu', icon: '🗓️', mau: '#7c3aed', mau2: '#a855f7', nhan: 'Hôm nay' },
   { href: 'hoc-theo-bai/', ten: 'Học theo bài', mo: 'Công thức trọng tâm · thử thách nhanh · đánh dấu làm chủ từng chương', icon: '📘', mau: '#2563eb', mau2: '#06b6d4' },
   { href: 'de-thi/', ten: 'Đề luyện online', mo: 'Làm trên điện thoại · nộp là có điểm · lời giải chi tiết từng câu', icon: '📝', mau: '#db2777', mau2: '#f97316' },
   { href: 'the-on-tap/', ten: 'Thẻ ôn tập', mo: 'Công thức mỗi chương trên một thẻ · in ra mang theo ôn thi', icon: '🃏', mau: '#059669', mau2: '#84cc16' },

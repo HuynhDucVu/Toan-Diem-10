@@ -78,4 +78,4 @@ export const DE_ONLINE = [
   { lop: 10, ten: 'Ôn tập cuối học kì 1 – Toán 10', so: 60, phut: 90, kieu: 'Cuối kì', moTa: 'Đề ôn cuối HK1 theo cấu trúc mới, có lời giải chi tiết sau khi nộp.', url: 'https://huynhducvu.github.io/toan10-ck1/' },
 ];
 
-export const GV = { ten: 'Huỳnh Đức Vũ', zalo: '0378828498', web: 'Toán Thầy Vũ' };
+export const GV = { ten: 'Huỳnh Đức Vũ', zalo: '0378828498', web: 'Toán Điểm 10' };
