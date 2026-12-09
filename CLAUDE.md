@@ -6,11 +6,11 @@ Người dùng gọi là "thầy", trả lời bằng tiếng Việt, hướng d
 ## Chạy và đưa lên
 - `npm ci` rồi `npm run build` (= astro build && pagefind --site dist). Xem thử: `npx astro preview`.
 - Đẩy lên nhánh `main` → GitHub Actions (.github/workflows/deploy.yml) tự dựng và cập nhật
-  https://huynhducvu.github.io/toan-thay-vu/
+  https://huynhducvu.github.io/Toan-diem-10/
 - Commit với tên HuynhDucVu, email vutoanthptpvd@gmail.com.
 
 ## Cấu trúc
-- Astro 7, base '/toan-thay-vu', trailingSlash 'always'. CSS thuần: src/styles/global.css (biến màu, chế độ tối html.toi).
+- Astro 7, base '/Toan-diem-10', trailingSlash 'always'. CSS thuần: src/styles/global.css (biến màu, chế độ tối html.toi).
 - KaTeX: render lúc dựng qua src/components/Tex.astro, MoTa.astro (chữ có $...$); trang 5 câu render phía trình duyệt.
   Dùng `\overrightarrow{a}` thay cho `\vec a` (mũi tên \vec không hiện). Số thập phân dùng `{,}`.
 - src/data/chuongtrinh.js: LOP (chương, mô tả, congThuc), DE_ONLINE (các bộ đề online), GV.
