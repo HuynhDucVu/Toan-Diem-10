@@ -1,0 +1,100 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const u = (p) => import.meta.env.BASE_URL + p;
+---
+<Layout title="Bảng xét dấu" moTa="Lập bảng xét dấu của biểu thức dạng tích hoặc thương các nhị thức bậc nhất: tìm nghiệm, xét dấu từng nhân tử và của cả biểu thức.">
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Bảng xét dấu</div>
+    <h1>📊 Bảng xét dấu</h1>
+    <p>Nhập các nhân tử dạng <b>ax + b</b> (hoặc hằng số) ở tử và ở mẫu. Trang sẽ lập bảng xét dấu của cả biểu thức. Chạy hoàn toàn trên trình duyệt.</p>
+  </div></section>
+  <div class="khung" style="padding-top:24px">
+    <div class="loc" style="gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <label style="flex:1;min-width:220px">Nhân tử ở tử (cách nhau bằng dấu phẩy)<input id="tu" type="text" value="x-1, 2x+3" style="width:100%"></label>
+      <label style="flex:1;min-width:220px">Nhân tử ở mẫu (để trống nếu không có)<input id="mau" type="text" value="x-2" style="width:100%"></label>
+      <button class="nut nut-chinh" id="lap" type="button">Lập bảng</button>
+    </div>
+    <p class="chu-nho" id="thongBao"></p>
+    <div id="kq" style="overflow-x:auto;margin-top:16px"></div>
+    <p class="chu-nho" style="margin-top:12px">Ví dụ: tử <code>x-1, 2x+3</code>, mẫu <code>x-2</code> cho biểu thức <code>(x-1)(2x+3)/(x-2)</code>. Hằng số dương hoặc âm cũng được nhập, ví dụ <code>3</code> hoặc <code>-2</code>.</p>
+  </div>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const EPS = 1e-9;
+
+    // Phân tích "ax+b", "-x+2", "3x", "5", "-7": trả về {a, b, txt} hoặc null
+    const phanTich = (s0) => {
+      const s = s0.replace(/\s+/g, '');
+      if (!s) return null;
+      const m = s.match(/^([+-]?\d*(?:\.\d+)?)x([+-]\d+(?:\.\d+)?)?$/);
+      if (m) {
+        const a = m[1] === '' || m[1] === '+' ? 1 : m[1] === '-' ? -1 : +m[1];
+        const b = m[2] ? +m[2] : 0;
+        return a === 0 ? null : { a, b, txt: s0.trim() };
+      }
+      if (/^[+-]?\d+(?:\.\d+)?$/.test(s)) return { a: 0, b: +s, txt: s0.trim() };
+      return null;
+    };
+    const dsNhanTu = (chuoi) => chuoi.split(',').map((x) => x.trim()).filter((x) => x.length).map(phanTich);
+    const dauCua = (nt, t) => { const v = nt.a * t + nt.b; return Math.abs(v) < EPS ? 0 : v > 0 ? 1 : -1; };
+    const soHien = (v) => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(3).replace(/\.?0+$/, ''));
+    const KY = { 1: '+', '-1': '−', 0: '0' };
+    const mau = { 1: 'ok', '-1': 'err', 0: 'zero' };
+
+    const lap = () => {
+      const tu = dsNhanTu($('#tu').value), mauNT = dsNhanTu($('#mau').value);
+      const tuLoi = $('#tu').value.trim() && tu.some((x) => x === null);
+      const mauLoi = $('#mau').value.trim() && mauNT.some((x) => x === null);
+      if (tuLoi || mauLoi) { $('#thongBao').textContent = 'Có nhân tử không đọc được. Mỗi nhân tử phải dạng ax + b, ví dụ 2x+3, -x+1, 5.'; $('#kq').innerHTML = ''; return; }
+      const T = tu.filter(Boolean), M = mauNT.filter(Boolean);
+      if (!T.length && !M.length) { $('#thongBao').textContent = 'Hãy nhập ít nhất một nhân tử.'; $('#kq').innerHTML = ''; return; }
+      $('#thongBao').textContent = '';
+
+      // Các điểm đáng chú ý: nghiệm của mọi nhân tử (có a ≠ 0), sắp xếp và bỏ trùng
+      const nghiem = [];
+      [...T, ...M].forEach((nt) => { if (nt.a !== 0) { const r = -nt.b / nt.a; if (!nghiem.some((x) => Math.abs(x - r) < EPS)) nghiem.push(r); } });
+      nghiem.sort((x, y) => x - y);
+      const n = nghiem.length;
+
+      // Các cột: khoảng 0, điểm 1, khoảng 1, ..., khoảng n
+      const cot = [];
+      for (let k = 0; k <= n; k++) {
+        let t;
+        if (n === 0) t = 0; else if (k === 0) t = nghiem[0] - 1; else if (k === n) t = nghiem[n - 1] + 1; else t = (nghiem[k - 1] + nghiem[k]) / 2;
+        cot.push({ loai: 'khoang', t, nhan: n === 0 ? 'ℝ' : k === 0 ? `(−∞; ${soHien(nghiem[0])})` : k === n ? `(${soHien(nghiem[n - 1])}; +∞)` : `(${soHien(nghiem[k - 1])}; ${soHien(nghiem[k])})` });
+        if (k < n) cot.push({ loai: 'diem', t: nghiem[k], nhan: soHien(nghiem[k]) });
+      }
+
+      const dong = (nt) => cot.map((c) => (c.loai === 'diem' && nt.a !== 0 && Math.abs(nt.a * c.t + nt.b) < EPS) ? 0 : dauCua(nt, c.t));
+      const tuDong = T.map(dong), mauDong = M.map(dong);
+
+      // Dấu của biểu thức: N/D với D khác 0; tại nghiệm mẫu ghi "||", tại nghiệm tử ghi 0
+      const fDong = cot.map((_, j) => {
+        if (mauDong.some((d) => d[j] === 0)) return 'x';
+        if (tuDong.some((d) => d[j] === 0)) return 0;
+        let s = 1; tuDong.forEach((d) => { s *= d[j]; }); mauDong.forEach((d) => { s *= d[j]; });
+        return s;
+      });
+
+      const oNhan = (v) => (v === 'x' ? '||' : KY[v]);
+      const oLop = (v) => (v === 'x' ? 'zero' : mau[v]);
+      const hang = (ten, vals, ghiChu = '') => `<tr><th style="text-align:left;padding:6px 10px;white-space:nowrap">${ten}${ghiChu}</th>${vals.map((v) => `<td class="bxd ${oLop(v)}">${oNhan(v)}</td>`).join('')}</tr>`;
+      const tieuDe = `<tr><th style="text-align:left;padding:6px 10px">x</th>${cot.map((c) => `<th style="padding:6px 10px;white-space:nowrap">${c.nhan}</th>`).join('')}</tr>`;
+      $('#kq').innerHTML = `<table class="bxd-bang"><thead>${tieuDe}</thead><tbody>` +
+        T.map((nt, i) => hang(nt.txt, tuDong[i])).join('') +
+        M.map((nt, i) => hang(`(${nt.txt})`, mauDong[i], ' <span class="chu-nho">(mẫu)</span>')).join('') +
+        hang('f(x)', fDong) + `</tbody></table><p class="chu-nho" style="margin-top:8px">Dấu của f(x): cột có nghiệm tử ghi 0, cột có nghiệm mẫu ghi || (không xác định).</p>`;
+    };
+    $('#lap').addEventListener('click', lap);
+    ['#tu', '#mau'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') lap(); }));
+    lap();
+  </script>
+  <style is:global>
+    .bxd-bang { border-collapse: collapse; margin: 0 auto; font-size: .95rem; }
+    .bxd-bang th, .bxd-bang td { border: 1px solid #cbd5e1; text-align: center; min-width: 56px; }
+    .bxd-bang td.bxd { font-weight: 800; font-size: 1.05rem; }
+    .bxd-bang td.ok { color: #15803d; background: #f0fdf4; }
+    .bxd-bang td.err { color: #b91c1c; background: #fef2f2; }
+    .bxd-bang td.zero { color: #64748b; background: #f8fafc; }
+  </style>
+</Layout>

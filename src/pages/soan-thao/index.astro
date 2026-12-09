@@ -1,0 +1,121 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const u = (p) => import.meta.env.BASE_URL + p;
+---
+<Layout title="Soạn thảo câu hỏi" moTa="Soạn câu trắc nghiệm có công thức, xem trước ngay, lưu trên trình duyệt và xuất ra LaTeX (.tex) hoặc JSON.">
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Soạn thảo câu hỏi</div>
+    <h1>✏️ Soạn thảo câu hỏi</h1>
+    <p>Soạn câu trắc nghiệm, công thức viết trong dấu $...$. Xem trước ngay bên phải. Câu đã lưu chỉ nằm trên trình duyệt này, không gửi lên máy chủ.</p>
+  </div></section>
+  <div class="khung" style="padding-top:24px">
+    <div class="sot-layout">
+      <div class="sot-form">
+        <div class="loc" style="gap:12px;flex-wrap:wrap">
+          <label>Lớp <select id="lop"><option value="10">Toán 10</option><option value="11">Toán 11</option><option value="12" selected>Toán 12</option></select></label>
+          <label style="flex:1;min-width:200px">Chương <input id="chuong" type="text" placeholder="Ví dụ: Chương I: Hàm số" style="width:100%"></label>
+        </div>
+        <label class="sot-nhan">Nội dung câu hỏi<textarea id="de" rows="4" placeholder="Ví dụ: Cho $f(x)=x^2-4x+3$. Đỉnh của đồ thị là"></textarea></label>
+        <div class="sot-dap">
+          <label>A<input data-p="0" type="text"></label>
+          <label>B<input data-p="1" type="text"></label>
+          <label>C<input data-p="2" type="text"></label>
+          <label>D<input data-p="3" type="text"></label>
+        </div>
+        <div class="loc" style="gap:12px;flex-wrap:wrap;align-items:center">
+          <label>Đáp án đúng <select id="dung"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+        </div>
+        <label class="sot-nhan">Lời giải ngắn<textarea id="giai" rows="3" placeholder="Ví dụ: $x=-\dfrac{b}{2a}=2$"></textarea></label>
+        <div class="loc" style="gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="nut nut-chinh" id="them" type="button">➕ Lưu câu này</button>
+          <button class="nut nut-phu" id="xoaForm" type="button">Xóa nội dung</button>
+        </div>
+      </div>
+      <div class="sot-xem">
+        <h3>Xem trước</h3>
+        <div id="xemTruoc" class="sot-khung"></div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:28px">Câu đã lưu (<span id="soLuu">0</span>)</h2>
+    <div class="loc" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="nut nut-phu" id="xuatTex" type="button">⬇️ Tải LaTeX (.tex)</button>
+      <button class="nut nut-phu" id="xuatJson" type="button">⬇️ Tải JSON</button>
+      <label class="nut nut-phu" style="cursor:pointer">📂 Nạp JSON<input id="napJson" type="file" accept=".json,application/json" hidden></label>
+      <button class="nut nut-phu" id="xoaHet" type="button">Xóa tất cả câu đã lưu</button>
+    </div>
+    <ol class="nc-ds" id="ds"></ol>
+  </div>
+  <script>
+    import katex from 'katex';
+    const KEY = 'soanthao:ds';
+    const $ = (s) => document.querySelector(s);
+    const KY = ['A', 'B', 'C', 'D'];
+    const tex = (t) => (t || '').split(/(\$[^$]+\$)/g).map((p) => /^\$[^$]+\$$/.test(p) ? katex.renderToString(p.slice(1, -1), { throwOnError: false }) : p.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('');
+    let ds = [];
+    try { ds = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { ds = []; }
+    const luu = () => { try { localStorage.setItem(KEY, JSON.stringify(ds)); } catch (e) {} };
+
+    const docForm = () => ({
+      lop: +$('#lop').value, chuong: $('#chuong').value.trim(), h: $('#de').value.trim(),
+      p: [...document.querySelectorAll('[data-p]')].map((i) => i.value.trim()), d: +$('#dung').value, g: $('#giai').value.trim(),
+    });
+    const hopLe = (c) => c.h && c.p.every((x) => x);
+    const xemTruoc = () => {
+      const c = docForm();
+      $('#xemTruoc').innerHTML = c.h || c.p.some((x) => x)
+        ? `<div class="nc-de">${tex(c.h)}</div><ul style="list-style:none;padding:0;margin:8px 0">${c.p.map((x, k) => `<li>${KY[k]}. ${tex(x)}</li>`).join('')}</ul>${c.g ? `<div class="nc-da">Lời giải: ${tex(c.g)}</div>` : ''}`
+        : '<p class="chu-nho">Nhập nội dung để xem trước.</p>';
+    };
+    const veDs = () => {
+      $('#soLuu').textContent = String(ds.length);
+      $('#ds').innerHTML = ds.map((c, i) => `<li class="nc-cau"><span class="nc-chu-de">Toán ${c.lop}${c.chuong ? ' · ' + c.chuong : ''}</span><div class="nc-de">${tex(c.h)}</div><ul style="list-style:none;padding:0;margin:8px 0">${c.p.map((x, k) => `<li>${KY[k]}. ${tex(x)}${k === c.d ? ' <b>(đúng)</b>' : ''}</li>`).join('')}</ul><button class="nut nut-phu" data-xoa="${i}" type="button">Xóa</button></li>`).join('') || '<li class="chu-nho">Chưa có câu nào.</li>';
+    };
+    const latex = () => {
+      const khoi = ds.map((c) => {
+        const dong = c.p.map((x, k) => `{${k === c.d ? '\\True ' : ''}${x}}`).join('\n');
+        return `\\begin{ex}\n${c.h}\n\\choice[4]\n${dong}\n\\loigiai{\n${c.g}\n}\n\\end{ex}`;
+      }).join('\n\n');
+      return `% Câu soạn thảo, ${ds.length} câu\n${khoi}\n`;
+    };
+    const taiFile = (ten, noiDung, kieu) => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([noiDung], { type: kieu })); a.download = ten; a.click(); URL.revokeObjectURL(a.href);
+    };
+
+    document.querySelectorAll('#soan-thao input, #soan-thao textarea, .sot-form input, .sot-form textarea, .sot-form select').forEach((el) => el.addEventListener('input', xemTruoc));
+    $('#lop').addEventListener('change', xemTruoc);
+    $('#dung').addEventListener('change', xemTruoc);
+    $('#them').addEventListener('click', () => {
+      const c = docForm();
+      if (!hopLe(c)) { alert('Cần nhập nội dung câu và đủ 4 đáp án.'); return; }
+      ds.push(c); luu(); veDs();
+      $('#de').value = ''; document.querySelectorAll('[data-p]').forEach((i) => { i.value = ''; }); $('#giai').value = ''; xemTruoc();
+    });
+    $('#xoaForm').addEventListener('click', () => { $('#de').value = ''; document.querySelectorAll('[data-p]').forEach((i) => { i.value = ''; }); $('#giai').value = ''; xemTruoc(); });
+    $('#ds').addEventListener('click', (e) => { const b = e.target.closest('[data-xoa]'); if (!b) return; ds.splice(+b.dataset.xoa, 1); luu(); veDs(); });
+    $('#xoaHet').addEventListener('click', () => { if (ds.length && confirm('Xóa tất cả câu đã lưu trên trình duyệt này?')) { ds = []; luu(); veDs(); } });
+    $('#xuatTex').addEventListener('click', () => { if (!ds.length) { alert('Chưa có câu nào để xuất.'); return; } taiFile('cau-soan-thao.tex', latex(), 'text/plain;charset=utf-8'); });
+    $('#xuatJson').addEventListener('click', () => { if (!ds.length) { alert('Chưa có câu nào để xuất.'); return; } taiFile('cau-soan-thao.json', JSON.stringify(ds, null, 2), 'application/json'); });
+    $('#napJson').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const arr = JSON.parse(await f.text());
+        if (!Array.isArray(arr) || !arr.every((c) => c && typeof c.h === 'string' && Array.isArray(c.p) && c.p.length === 4)) throw new Error('sai định dạng');
+        ds = ds.concat(arr); luu(); veDs();
+      } catch (err) { alert('Không nạp được file: ' + err.message); }
+      e.target.value = '';
+    });
+    veDs(); xemTruoc();
+  </script>
+  <style is:global>
+    .sot-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 800px) { .sot-layout { grid-template-columns: 1fr; } }
+    .sot-form { display: grid; gap: 12px; }
+    .sot-nhan { display: grid; gap: 4px; font-weight: 600; }
+    .sot-form textarea, .sot-form input, .sot-form select { font: inherit; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; width: 100%; }
+    .sot-dap { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sot-dap label { display: grid; gap: 4px; font-weight: 700; }
+    .sot-xem h3 { margin-top: 0; }
+    .sot-khung { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; min-height: 180px; }
+  </style>
+</Layout>
