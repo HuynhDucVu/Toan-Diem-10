@@ -1,7 +1,8 @@
 ---
-// Đoạn chữ có công thức $...$ bên trong
+// Đoạn chữ có công thức $...$ bên trong: chỉ escape phần chữ, phần $...$ đưa cho KaTeX
 import katex from 'katex';
 const { t } = Astro.props;
-const html = String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\$([^$]+)\$/g, (_, f) => katex.renderToString(f, { throwOnError: false }));
+const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const html = String(t).split(/(\$[^$]+\$)/g).map((p) => (/^\$[^$]+\$$/.test(p) ? katex.renderToString(p.slice(1, -1), { throwOnError: false }) : esc(p))).join('');
 ---
 <span set:html={html} />

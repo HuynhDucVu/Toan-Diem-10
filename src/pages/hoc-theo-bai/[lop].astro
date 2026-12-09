@@ -1,4 +1,5 @@
 ---
+import { THU_THACH } from '../../data/thuthach.js';
 import Layout from '../../layouts/Layout.astro';
 import Tex from '../../components/Tex.astro';
 import MoTa from '../../components/MoTa.astro';
@@ -32,6 +33,19 @@ const de = DE_ONLINE.filter((d) => d.lop === l.so);
           <div class="cong-thuc">
             {c.congThuc.map(([ten, f]) => <div><small>{ten}</small><Tex f={f} block /></div>)}
           </div>
+          {THU_THACH[l.slug]?.[c.so] && (
+            <div class="thu-thach" data-chuong={c.so}>
+              <div class="tt-dau"><b>⚡ Thử thách nhanh</b><span class="tt-diem">0/{THU_THACH[l.slug][c.so].cau.length} đúng</span></div>
+              {THU_THACH[l.slug][c.so].cau.map((q, k) => (
+                <div class="tt-cau">
+                  <p class="tt-de"><b>Câu {k + 1}.</b> <MoTa t={q.h} /></p>
+                  <div class="tt-pa">{q.p.map((x, j) => <button type="button" data-dung={j === q.d ? '1' : '0'}><MoTa t={x} /></button>)}</div>
+                  <p class="tt-giai" hidden>💡 <MoTa t={q.g} /></p>
+                </div>
+              ))}
+              <div class="tt-cuoi"><span class="tt-ket"></span><button type="button" class="nut nut-phu tt-lai">↻ Làm lại</button></div>
+            </div>
+          )}
           <div class="muc-lam-chu" data-chuong={c.so} role="group" aria-label="Mức làm chủ">
             <span class="chu-nho">Mức của em:</span>
             <button data-muc="0">Chưa học</button><button data-muc="1">Đang học</button><button data-muc="2">Đã làm chủ ✓</button>
@@ -39,6 +53,7 @@ const de = DE_ONLINE.filter((d) => d.lop === l.so);
           <div class="lien-ket-chuong">
             {de.length > 0 && <a class="nhan" href={u('de-thi/')}>📝 Đề luyện Toán {l.so}</a>}
             <a class="nhan" href={u('tai-lieu/')}>📚 Tài liệu chương</a>
+            {THU_THACH[l.slug]?.[c.so]?.ggb && <a class="nhan" href={u('ve-hinh/') + '?app=' + THU_THACH[l.slug][c.so].ggb.app + '&lenh=' + encodeURIComponent(THU_THACH[l.slug][c.so].ggb.lenh.join('\n'))}>📐 {THU_THACH[l.slug][c.so].ggb.nhan} (GeoGebra)</a>}
           </div>
         </div>
       </details>
@@ -69,6 +84,29 @@ const de = DE_ONLINE.filter((d) => d.lop === l.so);
         ve();
       }));
       ve();
+      const tron = (box) => { const a = [...box.children]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } a.forEach((x) => box.appendChild(x)); };
+      document.querySelectorAll('.thu-thach').forEach((tt) => {
+        const cau = [...tt.querySelectorAll('.tt-cau')], ch = tt.dataset.chuong;
+        const datLai = () => { cau.forEach((q) => { q.classList.remove('xong'); q.querySelectorAll('button').forEach((b) => b.className = ''); q.querySelector('.tt-giai').hidden = true; tron(q.querySelector('.tt-pa')); }); tt.querySelector('.tt-ket').textContent = ''; tt.querySelector('.tt-diem').textContent = `0/${cau.length} đúng`; };
+        cau.forEach((q) => q.querySelector('.tt-pa').addEventListener('click', (e) => {
+          const b = e.target.closest('button'); if (!b || q.classList.contains('xong')) return;
+          q.classList.add('xong');
+          q.querySelectorAll('button').forEach((x) => { if (x.dataset.dung === '1') x.className = 'dung'; });
+          if (b.dataset.dung !== '1') b.className = 'sai';
+          q.dataset.ok = b.dataset.dung; q.querySelector('.tt-giai').hidden = false;
+          const lam = cau.filter((x) => x.classList.contains('xong')), dung = lam.filter((x) => x.dataset.ok === '1').length;
+          tt.querySelector('.tt-diem').textContent = `${dung}/${cau.length} đúng`;
+          if (lam.length === cau.length) {
+            const ket = tt.querySelector('.tt-ket');
+            if (dung === cau.length) { ket.textContent = '🎉 Xuất sắc! Chương này đã được đánh dấu "Đã làm chủ".'; d[ch] = 2; }
+            else { ket.textContent = `Em đúng ${dung}/${cau.length}. Xem lại công thức rồi bấm "Làm lại" nhé!`; if (!d[ch]) d[ch] = 1; }
+            try { localStorage.setItem(key, JSON.stringify(d)); localStorage.setItem('tiendo:gan-nhat', td.dataset.lop); } catch (x) {}
+            ve();
+          }
+        }));
+        tt.querySelector('.tt-lai').addEventListener('click', datLai);
+        datLai();
+      });
     })();
   </script>
 </Layout>

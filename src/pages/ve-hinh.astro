@@ -32,7 +32,7 @@ const che = [
       const ve = (app) => {
         const box = document.getElementById('ggb'); box.innerHTML = '';
         const w = box.clientWidth || 900;
-        new GGBApplet({ appName: app, width: w, height: 600, language: 'vi', showToolBar: true, showAlgebraInput: true, showMenuBar: false, enableShiftDragZoom: true, scaleContainerClass: 'the' }, true).inject('ggb');
+        new GGBApplet({ appName: app, appletOnLoad: (api) => { (lenh || []).forEach((c) => api.evalCommand(c)); lenh = null; }, width: w, height: 600, language: 'vi', showToolBar: true, showAlgebraInput: true, showMenuBar: false, enableShiftDragZoom: true, scaleContainerClass: 'the' }, true).inject('ggb');
       };
       document.getElementById('cheDo').addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
@@ -40,7 +40,11 @@ const che = [
         document.getElementById('goiY').textContent = goi[b.dataset.app];
         ve(b.dataset.app);
       });
-      const cho = () => (window.GGBApplet ? ve('graphing') : setTimeout(cho, 200)); cho();
+      const q = new URLSearchParams(location.search); let lenh = q.get('lenh') ? q.get('lenh').split('\n') : null;
+      const dau = goi[q.get('app')] ? q.get('app') : 'graphing';
+      document.querySelectorAll('#cheDo .chip').forEach((x) => x.classList.toggle('dang', x.dataset.app === dau));
+      document.getElementById('goiY').textContent = goi[dau] + (lenh ? ' — Đã vẽ sẵn hình gợi ý của chương.' : '');
+      const cho = () => (window.GGBApplet ? ve(dau) : setTimeout(cho, 200)); cho();
     })();
   </script>
 </Layout>

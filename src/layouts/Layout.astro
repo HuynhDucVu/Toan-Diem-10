@@ -15,6 +15,7 @@ const menu = [
   { href: 'thay-co/', ten: 'Thầy cô', icon: '🧑‍🏫' },
 ];
 const dangO = (h) => (h === '' ? path === '/' : path.startsWith('/' + h));
+import 'katex/dist/katex.min.css';
 ---
 <!doctype html>
 <html lang="vi">
@@ -29,7 +30,6 @@ const dangO = (h) => (h === '' ? path === '/' : path.startsWith('/' + h));
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script is:inline>
     try { const t = localStorage.getItem('giaodien'); if (t === 'toi' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('toi'); } catch (e) {}
   </script>
