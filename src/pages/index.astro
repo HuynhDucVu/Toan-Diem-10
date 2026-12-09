@@ -11,7 +11,8 @@ const tinhNang = [
   { icon: '📝', nen: '#fce7f3', ten: 'Đề thi online', mo: 'Làm đề trên điện thoại, nộp là có điểm, xem lời giải chi tiết từng câu.', href: 'de-thi/' },
   { icon: '🔀', nen: '#ede9fe', ten: 'Trộn đề mỗi lượt', mo: 'Mỗi lần làm lại, thứ tự câu và phương án tự đảo — luyện như thi thật.', href: 'de-thi/' },
   { icon: '📚', nen: '#dcfce7', ten: 'Tài liệu', mo: 'Đề in, chuyên đề, ôn thi tốt nghiệp, bồi dưỡng học sinh giỏi.', href: 'tai-lieu/' },
-  { icon: '🧮', nen: '#fef3c7', ten: 'Công cụ học Toán', mo: 'Tính nhanh tổ hợp, giải tam giác, thống kê mẫu số liệu ngay trên trang.', href: 'cong-cu/' },
+  { icon: '📐', nen: '#fef3c7', ten: 'Vẽ hình & đồ thị', mo: 'Phòng vẽ GeoGebra: đồ thị, hình học phẳng, hình không gian 3D xoay được.', href: 've-hinh/' },
+  { icon: '🧮', nen: '#fff7ed', ten: 'Công cụ tính', mo: 'Tính nhanh tổ hợp, giải tam giác, thống kê mẫu số liệu ngay trên trang.', href: 'cong-cu/' },
   { icon: '🧑‍🏫', nen: '#e0f2fe', ten: 'Dành cho thầy cô', mo: 'Đưa đề LaTeX lên web, bảng điểm tự động, theo dõi học sinh làm bài.', href: 'thay-co/' },
 ];
 const deMoi = DE_ONLINE.slice(0, 3);
@@ -49,6 +50,21 @@ const deMoi = DE_ONLINE.slice(0, 3);
       <div><b>{tongCT}</b><span>công thức trọng tâm</span></div>
       <div><b>0đ</b><span>miễn phí cho học sinh</span></div>
     </div>
+
+    <section class="muc hien-dan">
+      <div class="muc-dau"><div><span class="nhan">🧭 Lộ trình của em</span><h2>Học đến đâu, chắc đến đó</h2><p>Đánh dấu mức làm chủ từng chương — tiến độ hiện ngay ở đây.</p></div></div>
+      <div class="luoi" id="loTrinh">
+        {LOP.map((l) => (
+          <a class="the lo-trinh" href={u(`hoc-theo-bai/${l.slug}/`)} data-lop={l.slug} data-tong={l.chuong.length}>
+            <div style="display:flex;align-items:center;gap:14px">
+              <div class="vong" style={`--mau:${l.mau}`}><span>0%</span></div>
+              <div><h3 style="margin:0">Toán {l.so}</h3><p class="lt-chu">{l.chuong.length} chương · chưa bắt đầu</p></div>
+            </div>
+            <span class="di">Học tiếp →</span>
+          </a>
+        ))}
+      </div>
+    </section>
 
     <section class="muc hien-dan">
       <div class="muc-dau"><div><span class="nhan">🚀 Tính năng</span><h2>Mọi thứ để học và ôn Toán ở một chỗ</h2><p>Chọn việc cần làm hôm nay.</p></div></div>
@@ -92,4 +108,14 @@ const deMoi = DE_ONLINE.slice(0, 3);
       </div>
     </section>
   </div>
+  <script is:inline>
+    document.querySelectorAll('.lo-trinh').forEach((a) => {
+      let d = {}; try { d = JSON.parse(localStorage.getItem('tiendo:' + a.dataset.lop) || '{}'); } catch (e) {}
+      const tong = +a.dataset.tong, xong = Object.values(d).filter((v) => v === 2).length, dang = Object.values(d).filter((v) => v === 1).length;
+      const pt = Math.round((xong + dang * 0.5) / tong * 100);
+      a.querySelector('.vong').style.setProperty('--pt', pt);
+      a.querySelector('.vong span').textContent = pt + '%';
+      if (xong || dang) a.querySelector('.lt-chu').textContent = `${xong}/${tong} chương đã làm chủ` + (dang ? ` · ${dang} đang học` : '');
+    });
+  </script>
 </Layout>

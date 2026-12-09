@@ -145,3 +145,20 @@ html.toi .hop-tim { --pagefind-ui-text: #e8ecf6; --pagefind-ui-background: #121a
 @media (prefers-reduced-motion: reduce) { .hien-dan { opacity: 1; transform: none; } * { transition: none !important; scroll-behavior: auto !important; } }
 .katex { font-size: 1.06em; }
 .chu-nho { color: var(--nhat); font-size: .9rem; }
+
+/* Lộ trình làm chủ (kiểu Khan Academy) */
+.tien-do { margin: 18px 0 4px; background: var(--mat); border: 1px solid var(--vien); border-radius: 16px; padding: 14px 16px; max-width: 620px; box-shadow: var(--bong); }
+.tien-do-chu { display: flex; justify-content: space-between; gap: 10px; font-size: .95rem; } .tien-do-chu span { color: var(--nhat); }
+.tien-do-thanh { height: 10px; background: var(--mat2); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+.tien-do-thanh span { display: block; height: 100%; width: 0; border-radius: 999px; transition: width .5s; }
+.muc-lam-chu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; }
+.muc-lam-chu button { font: inherit; font-size: .85rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--vien); background: var(--mat); color: var(--chu); cursor: pointer; }
+.muc-lam-chu button[data-muc="1"].dang { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+.muc-lam-chu button[data-muc="2"].dang { background: #dcfce7; border-color: #16a34a; color: #166534; }
+.muc-lam-chu button[data-muc="0"].dang { background: var(--mat2); }
+.so-chuong { position: relative; }
+.dau-xong { position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--mat); display: none; }
+.dau-xong.m1 { display: block; background: #f59e0b; } .dau-xong.m2 { display: block; background: #16a34a; }
+.vong { --pt: 0; width: 64px; height: 64px; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--mau) calc(var(--pt) * 1%), var(--mat2) 0); }
+.vong span { width: 50px; height: 50px; border-radius: 50%; background: var(--mat); display: grid; place-items: center; font-weight: 800; font-size: .9rem; }
+.lt-chu { margin: 2px 0 0 !important; }

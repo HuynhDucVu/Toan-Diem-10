@@ -10,6 +10,7 @@ const menu = [
   { href: 'hoc-theo-bai/', ten: 'Học theo bài', icon: '📘' },
   { href: 'de-thi/', ten: 'Đề thi online', icon: '📝' },
   { href: 'tai-lieu/', ten: 'Tài liệu', icon: '📚' },
+  { href: 've-hinh/', ten: 'Vẽ hình', icon: '📐' },
   { href: 'cong-cu/', ten: 'Công cụ', icon: '🧮' },
   { href: 'thay-co/', ten: 'Thầy cô', icon: '🧑‍🏫' },
 ];
@@ -64,7 +65,7 @@ const dangO = (h) => (h === '' ? path === '/' : path.startsWith('/' + h));
         <p class="mo">Biên soạn và vận hành: Giáo viên {GV.ten}. Mọi tài liệu và đề thi trên trang đều miễn phí cho học sinh.</p>
       </div>
       <div><h4>Học</h4><a href={u('hoc-theo-bai/lop-10/')}>Toán 10</a><a href={u('hoc-theo-bai/lop-11/')}>Toán 11</a><a href={u('hoc-theo-bai/lop-12/')}>Toán 12</a></div>
-      <div><h4>Luyện</h4><a href={u('de-thi/')}>Đề thi online</a><a href={u('cong-cu/')}>Công cụ</a><a href={u('tai-lieu/')}>Tài liệu</a></div>
+      <div><h4>Luyện</h4><a href={u('de-thi/')}>Đề thi online</a><a href={u('ve-hinh/')}>Vẽ hình GeoGebra</a><a href={u('cong-cu/')}>Công cụ</a><a href={u('tai-lieu/')}>Tài liệu</a></div>
       <div><h4>Liên hệ</h4><a href={`https://zalo.me/${GV.zalo}`} target="_blank" rel="noopener">Zalo {GV.zalo}</a><a href={u('thay-co/')}>Dành cho thầy cô</a></div>
     </div>
     <div class="khung chan-cuoi">© {new Date().getFullYear()} {GV.web} · Giáo viên {GV.ten}</div>

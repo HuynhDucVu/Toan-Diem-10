@@ -13,19 +13,28 @@ const de = DE_ONLINE.filter((d) => d.lop === l.so);
     <div class="duong-dan"><a href={u('')}>Trang chủ</a> / <a href={u('hoc-theo-bai/')}>Học theo bài</a> / Toán {l.so}</div>
     <h1><span style={`color:${l.mau}`}>Toán {l.so}</span> · Kết nối tri thức</h1>
     <p>{l.gioiThieu}</p>
+    <div class="tien-do" data-lop={l.slug} data-tong={l.chuong.length}>
+      <div class="tien-do-chu"><b>Tiến độ làm chủ</b><span class="td-so">0/{l.chuong.length} chương</span></div>
+      <div class="tien-do-thanh"><span style={`background:linear-gradient(90deg,${l.mau},#ec4899)`}></span></div>
+      <p class="chu-nho" style="margin:6px 0 0">Đánh dấu mức của em ở mỗi chương. Tiến độ lưu ngay trên máy em.</p>
+    </div>
     <div class="loc">{LOP.map((x) => <a class="nut nut-phu" style={x.so === l.so ? `border-color:${x.mau};color:${x.mau}!important` : ''} href={u(`hoc-theo-bai/${x.slug}/`)}>Toán {x.so}</a>)}</div>
   </div></section>
   <div class="khung" style="padding-top:28px">
     {l.chuong.map((c, i) => (
       <details class="chuong" open={i === 0} id={`chuong-${c.so}`}>
         <summary>
-          <span class="so-chuong" style={`background:${l.nen};color:${l.mau}`}>{c.so}</span>
+          <span class="so-chuong" style={`background:${l.nen};color:${l.mau}`}>{c.so}<i class="dau-xong" data-dau={c.so}></i></span>
           <div><h3>Chương {c.so}. {c.ten}</h3><p><MoTa t={c.moTa} /></p></div>
         </summary>
         <div class="than">
           <p class="chu-nho" style="margin:0 0 10px;font-weight:700">Công thức trọng tâm</p>
           <div class="cong-thuc">
             {c.congThuc.map(([ten, f]) => <div><small>{ten}</small><Tex f={f} block /></div>)}
+          </div>
+          <div class="muc-lam-chu" data-chuong={c.so} role="group" aria-label="Mức làm chủ">
+            <span class="chu-nho">Mức của em:</span>
+            <button data-muc="0">Chưa học</button><button data-muc="1">Đang học</button><button data-muc="2">Đã làm chủ ✓</button>
           </div>
           <div class="lien-ket-chuong">
             {de.length > 0 && <a class="nhan" href={u('de-thi/')}>📝 Đề luyện Toán {l.so}</a>}
@@ -43,4 +52,23 @@ const de = DE_ONLINE.filter((d) => d.lop === l.so);
       </section>
     )}
   </div>
+  <script is:inline>
+    (() => {
+      const td = document.querySelector('.tien-do'); const key = 'tiendo:' + td.dataset.lop, tong = +td.dataset.tong;
+      let d = {}; try { d = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+      const ve = () => {
+        const xong = Object.values(d).filter((v) => v === 2).length, dang = Object.values(d).filter((v) => v === 1).length;
+        td.querySelector('.td-so').textContent = `${xong}/${tong} chương đã làm chủ` + (dang ? ` · ${dang} đang học` : '');
+        td.querySelector('.tien-do-thanh span').style.width = ((xong + dang * 0.5) / tong * 100) + '%';
+        document.querySelectorAll('.muc-lam-chu').forEach((g) => g.querySelectorAll('button').forEach((b) => b.classList.toggle('dang', +b.dataset.muc === (d[g.dataset.chuong] || 0))));
+        document.querySelectorAll('.dau-xong').forEach((i) => i.className = 'dau-xong m' + (d[i.dataset.dau] || 0));
+      };
+      document.querySelectorAll('.muc-lam-chu').forEach((g) => g.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        d[g.dataset.chuong] = +b.dataset.muc; try { localStorage.setItem(key, JSON.stringify(d)); localStorage.setItem('tiendo:gan-nhat', td.dataset.lop); } catch (x) {}
+        ve();
+      }));
+      ve();
+    })();
+  </script>
 </Layout>
