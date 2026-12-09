@@ -2,72 +2,245 @@
 import Layout from '../layouts/Layout.astro';
 const u = (p) => import.meta.env.BASE_URL + p;
 ---
-<Layout title="Mỗi ngày một đề" moTa="Mỗi ngày một đề Toán 10, 11, 12 gồm 22 câu theo cấu trúc đề thi THPT: 12 câu trắc nghiệm, 4 câu đúng/sai, 6 câu trả lời ngắn. Có đáp án, in được đề.">
+<Layout title="Mỗi ngày một câu · Mỗi tuần một đề" moTa="Mỗi ngày một câu đúng sai, mỗi tuần một đề kiểm tra thường xuyên Toán 10, 11, 12. Chọn đáp án để chấm ngay.">
   <section class="trang-dau"><div class="khung">
-    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Mỗi ngày một đề</div>
-    <h1>🗓️ Mỗi ngày một đề</h1>
-    <p>Mỗi ngày một đề 22 câu theo cấu trúc đề thi THPT: <b>Phần I</b> 12 câu trắc nghiệm, <b>Phần II</b> 4 câu đúng/sai (mỗi câu 4 mệnh đề), <b>Phần III</b> 6 câu trả lời ngắn. Cả lớp cùng ngày sẽ có cùng một đề.</p>
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Mỗi ngày · Mỗi tuần</div>
+    <h1>🗓️ Luyện mỗi ngày và mỗi tuần</h1>
+    <p>Hai chuyên mục: <b>Mỗi ngày một câu đúng sai</b> (một câu, 4 mệnh đề) và <b>Mỗi tuần một đề kiểm tra thường xuyên</b> (22 câu theo cấu trúc đề THPT). Cả lớp cùng ngày, cùng tuần có cùng nội dung.</p>
   </div></section>
-  <div class="khung nam-cau" style="padding-top:24px">
+  <div class="khung ex-khung">
     <div class="nc-chon khong-in">
       <div class="loc" id="chonLop"><button data-lop="10">Lớp 10</button><button data-lop="11">Lớp 11</button><button data-lop="12" class="dang">Lớp 12</button></div>
+      <div class="loc" id="chonMode" style="margin-top:10px"><button data-mode="ngay" class="dang">Mỗi ngày một câu đúng sai</button><button data-mode="tuan">Mỗi tuần một đề kiểm tra</button></div>
     </div>
-    <div class="nc-ngay">
-      <button class="nut nut-phu khong-in" id="lui" aria-label="Ngày trước">◀</button>
-      <div><b id="tenNgay"></b><div class="chu-nho" id="tenBo"></div></div>
-      <button class="nut nut-phu khong-in" id="toi" aria-label="Ngày sau">▶</button>
+
+    <div id="pNgay">
+      <div class="nc-ngay">
+        <button class="nut nut-phu khong-in" id="lui" aria-label="Ngày trước">◀</button>
+        <div><b id="tenNgay"></b><div class="chu-nho" id="tenBo"></div></div>
+        <button class="nut nut-phu khong-in" id="toi" aria-label="Ngày sau">▶</button>
+      </div>
+      <div class="ex-layout">
+        <div id="deNgay"></div>
+        <aside class="ex-side khong-in">
+          <div class="ex-side-tieude">Hôm nay</div>
+          <div class="chu-nho">Mỗi ngày một câu đúng sai, 4 mệnh đề. Chọn Đúng hoặc Sai cho từng mệnh đề.</div>
+          <button class="nut nut-chinh" id="xong">✅ Em đã làm xong hôm nay</button>
+          <div class="chu-nho" id="chuoi"></div>
+        </aside>
+      </div>
     </div>
-    <div id="de"></div>
-    <div class="nc-cuoi khong-in">
-      <button class="nut nut-phu" id="hienHet">👁 Hiện tất cả đáp án</button>
-      <button class="nut nut-phu" onclick="window.print()">🖨 In đề</button>
-      <button class="nut nut-chinh" id="xong">✅ Em đã làm xong hôm nay</button>
-      <span class="chu-nho" id="chuoi"></span>
+
+    <div id="pTuan" hidden>
+      <div class="nc-ngay">
+        <button class="nut nut-phu khong-in" id="luiTuan" aria-label="Tuần trước">◀</button>
+        <div><b id="tenTuan"></b><div class="chu-nho" id="tenBoTuan"></div></div>
+        <button class="nut nut-phu khong-in" id="toiTuan" aria-label="Tuần sau">▶</button>
+      </div>
+      <div class="chu-nho" style="margin:8px 0 0">Đề tuần hiện được ghép từ kho câu hỏi của trang. Nội dung từ sách Chân trời sáng tạo, Cánh diều, sách bài tập và đề kiểm tra thường xuyên sẽ được thêm vào kho khi có.</div>
+      <div class="ex-layout">
+        <div id="deTuan"></div>
+        <aside class="ex-side khong-in">
+          <div class="ex-side-tieude">Tiến độ</div>
+          <div id="diem" class="ex-diem"></div>
+          <div id="navDot"></div>
+          <button class="nut nut-phu" id="hienHet">👁 Hiện tất cả đáp án</button>
+          <button class="nut nut-phu" onclick="window.print()">🖨 In đề</button>
+        </aside>
+      </div>
     </div>
   </div>
   <script>
     import katex from 'katex';
-    import { boDe22 } from '../data/de22.js';
+    import { boDeTuan, dungSaiNgay } from '../data/de22.js';
     const $ = (s) => document.querySelector(s);
     const KY = ['A', 'B', 'C', 'D'];
     const tex = (t) => t.split(/(\$[^$]+\$)/g).map((p) => /^\$[^$]+\$$/.test(p) ? katex.renderToString(p.slice(1, -1), { throwOnError: false }) : p.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('');
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const khoaTuan = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); const w = Math.ceil(((t - y0) / 86400000 + 1) / 7); return `${t.getUTCFullYear()}-W${String(w).padStart(2, '0')}`; };
     const homNay = new Date(); homNay.setHours(0, 0, 0, 0);
     const q = new URLSearchParams(location.search);
-    let ngay = q.get('ngay') ? new Date(q.get('ngay') + 'T00:00:00') : new Date(homNay);
-    if (isNaN(ngay) || ngay > homNay) ngay = new Date(homNay);
-    let lop = 12;
+    let mode = q.get('mode') === 'tuan' ? 'tuan' : 'ngay';
+    let lop = 12, ngay = new Date(homNay), tuanRef = new Date(homNay);
+    if (q.get('ngay')) { const d = new Date(q.get('ngay') + 'T00:00:00'); if (!isNaN(d) && d <= homNay) ngay = d; }
     try { const s = JSON.parse(localStorage.getItem('namcau:chon') || '{}'); if (s.lop) lop = s.lop; } catch (e) {}
     if (q.get('lop')) lop = +q.get('lop');
+    let de = null, tl = {};
     const daXong = () => { try { return JSON.parse(localStorage.getItem('namcau:xong') || '[]'); } catch (e) { return []; } };
     const chuoi = () => { const s = new Set(daXong()); let n = 0; const d = new Date(homNay); if (!s.has(iso(d))) d.setDate(d.getDate() - 1); while (s.has(iso(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
-    const nut = (cls) => `<button class="nc-xem khong-in ${cls || ''}">Xem đáp án</button>`;
-    const dungSai = (v) => (v ? 'Đúng' : 'Sai');
-    const veDe = (de) => {
-      const I = de.I.map((c, i) => `<li class="nc-cau"><span class="nc-chu-de">${i + 1}. ${c.chuong}</span><div class="nc-de">${tex(c.h)}</div><ul style="list-style:none;padding:0;margin:8px 0">${c.p.map((x, k) => `<li>${KY[k]}. ${tex(x)}</li>`).join('')}</ul>${nut()}<div class="nc-da" hidden>Đáp án: <b>${KY[c.d]}</b>. ${tex(c.g)}</div></li>`).join('');
-      const II = de.II.map((c, i) => `<li class="nc-cau"><span class="nc-chu-de">${i + 1}. Đúng hay sai</span><div class="nc-de">${tex(c.h)}</div><ul style="list-style:none;padding:0;margin:8px 0">${c.ys.map((y, k) => `<li>${'abcd'[k]}) ${tex(y.t)}</li>`).join('')}</ul>${nut()}<div class="nc-da" hidden>${c.ys.map((y, k) => `${'abcd'[k]}) <b>${dungSai(y.dung)}</b>`).join(' · ')}</div></li>`).join('');
-      const III = de.III.map((c, i) => `<li class="nc-cau"><span class="nc-chu-de">${i + 1}. ${c.c} · ${({ cb: 'Cơ bản', vd: 'Vận dụng', nc: 'Nâng cao' })[c.muc]}</span><div class="nc-de">${tex(c.h)}</div>${nut()}<div class="nc-da" hidden>Đáp số: <b>${c.dapSo}</b></div></li>`).join('');
-      $('#de').innerHTML = `<h2 style="margin-top:24px">Phần I. Trắc nghiệm (12 câu)</h2><ol class="nc-ds">${I}</ol><h2 style="margin-top:24px">Phần II. Đúng hay sai (4 câu)</h2><ol class="nc-ds">${II}</ol><h2 style="margin-top:24px">Phần III. Trả lời ngắn (6 câu)</h2><ol class="nc-ds">${III}</ol>`;
+    const norm = (s) => s.replace(/\s|\\,|\$/g, '').replace(',', '.');
+
+    const cardI = (c, i) => {
+      const st = tl[`I${i}`];
+      const opts = c.p.map((x, k) => {
+        let cls = 'ex-opt';
+        if (st !== undefined) { if (k === c.d) cls += ' ex-dung'; else if (k === st) cls += ' ex-sai'; }
+        if (st === k) cls += ' ex-chon';
+        return `<button class="${cls}" data-q="I${i}" data-k="${k}"${st !== undefined ? ' disabled' : ''}><span class="ex-chu">${KY[k]}</span><span>${tex(x)}</span></button>`;
+      }).join('');
+      const kq = st === undefined ? '' : (st === c.d ? '<span class="ex-tag ok">Đúng</span>' : '<span class="ex-tag err">Sai</span>');
+      return `<div class="ex-card" id="q-I${i}"><div class="ex-head"><span class="ex-num">Câu ${i + 1}</span><span class="ex-chu-de">${c.chuong}</span>${kq}</div><div class="ex-de">${tex(c.h)}</div><div class="ex-mc">${opts}</div><div class="ex-hien"><button class="ex-sol" data-sol="I${i}">Xem lời giải</button><div class="ex-loigiai" hidden><b>Đáp án ${KY[c.d]}.</b> ${tex(c.g)}</div></div></div>`;
     };
-    const ve = () => {
-      document.querySelectorAll('#chonLop button').forEach((b) => b.classList.toggle('dang', +b.dataset.lop === lop));
+    const cardII = (c, i) => {
+      const rows = c.ys.map((y, k) => {
+        const key = `II${i}_${k}`; const st = tl[key];
+        let cls = 'ex-tf-row';
+        if (st !== undefined) cls += st === y.dung ? ' ok' : ' err';
+        const btn = (v, nhan) => `<button class="ex-tf-btn${st === v ? ' chon' : ''}" data-q="II${i}" data-k="${k}" data-v="${v}"${st !== undefined ? ' disabled' : ''}>${nhan}</button>`;
+        const tag = st === undefined ? '' : (st === y.dung ? '<span class="ex-tag ok">Đúng</span>' : '<span class="ex-tag err">Sai</span>');
+        return `<div class="${cls}"><div class="ex-tf-t">${'abcd'[k]}) ${tex(y.t)}</div><div class="ex-tf-btns">${btn(true, 'Đúng')}${btn(false, 'Sai')}${tag}</div></div>`;
+      }).join('');
+      const dem = c.ys.filter((_, k) => tl[`II${i}_${k}`] !== undefined).length;
+      const dd = c.ys.filter((y, k) => tl[`II${i}_${k}`] === y.dung).length;
+      const tien = dem === 4 ? `<span class="ex-tag ${dd === 4 ? 'ok' : 'err'}">${dd}/4 đúng</span>` : `<span class="chu-nho">Đã chọn ${dem}/4</span>`;
+      return `<div class="ex-card" id="q-II${i}"><div class="ex-head"><span class="ex-num">Câu ${i + 1}</span><span class="ex-chu-de">Đúng hay sai</span>${tien}</div><div class="ex-de">${tex(c.h)}</div><div class="ex-tf">${rows}</div><div class="ex-hien"><button class="ex-sol" data-sol="II${i}">Xem lời giải</button><div class="ex-loigiai" hidden>${c.ys.map((y, k) => `<div><b>${'abcd'[k]})</b> ${y.dung ? 'Đúng' : 'Sai'}</div>`).join('')}</div></div></div>`;
+    };
+    const cardIII = (c, i) => {
+      const st = tl[`III${i}`];
+      const cls = st === undefined ? '' : (st ? 'ex-sa-ok' : 'ex-sa-err');
+      const phanHoi = st === undefined ? '' : (st ? '<span class="ex-tag ok">Đúng</span>' : `<span class="ex-tag err">Sai, đáp số: ${c.dapSo}</span>`);
+      return `<div class="ex-card" id="q-III${i}"><div class="ex-head"><span class="ex-num">Câu ${i + 1}</span><span class="ex-chu-de">${c.c} · Trả lời ngắn</span>${phanHoi}</div><div class="ex-de">${tex(c.h)}</div><div class="ex-sa"><input class="ex-input ${cls}" id="in-III${i}" type="text" inputmode="numeric" placeholder="Nhập đáp số" ${st !== undefined ? 'disabled' : ''}><button class="ex-btn" data-kt="III${i}" ${st !== undefined ? 'disabled' : ''}>Kiểm tra</button></div><div class="ex-hien"><button class="ex-sol" data-sol="III${i}">Xem lời giải</button><div class="ex-loigiai" hidden>Đáp số: <b>${c.dapSo}</b></div></div></div>`;
+    };
+    const phan = (tieu, mota) => `<div class="ex-sec"><h2>${tieu}</h2><p>${mota}</p></div>`;
+
+    const navDot = () => {
+      const dot = (id, label, cls) => `<button class="ex-dot ${cls}" data-go="${id}">${label}</button>`;
+      const I = de.I.map((c, i) => { const s = tl[`I${i}`]; const cls = s === undefined ? '' : (s === c.d ? 'res-ok' : 'res-err'); return dot(`q-I${i}`, i + 1, cls); }).join('');
+      const II = de.II.map((c, i) => { const ks = c.ys.map((_, k) => tl[`II${i}_${k}`]); const da = ks.filter((x) => x !== undefined).length; const dd = c.ys.filter((y, k) => ks[k] === y.dung).length; const cls = da === 0 ? '' : da < 4 ? 'res-part' : dd === 4 ? 'res-ok' : 'res-err'; return dot(`q-II${i}`, 13 + i, cls); }).join('');
+      const III = de.III.map((c, i) => { const s = tl[`III${i}`]; const cls = s === undefined ? '' : s ? 'res-ok' : 'res-err'; return dot(`q-III${i}`, 17 + i, cls); }).join('');
+      return `<div class="ex-nav-tieu">Phần I</div><div class="ex-grid">${I}</div><div class="ex-nav-tieu">Phần II</div><div class="ex-grid">${II}</div><div class="ex-nav-tieu">Phần III</div><div class="ex-grid">${III}</div>`;
+    };
+    const capNhatDiem = () => {
+      const navEl = $('#navDot'); if (!navEl) return;
+      const Id = de.I.filter((c, i) => tl[`I${i}`] === c.d).length, I = de.I.filter((_, i) => tl[`I${i}`] !== undefined).length;
+      let mDung = 0, mDa = 0; de.II.forEach((c, i) => c.ys.forEach((y, k) => { const v = tl[`II${i}_${k}`]; if (v !== undefined) { mDa++; if (v === y.dung) mDung++; } }));
+      const III = de.III.filter((_, i) => tl[`III${i}`] !== undefined).length, IIId = de.III.filter((_, i) => tl[`III${i}`] === true).length;
+      $('#diem').innerHTML = `<div>Phần I: <b>${Id}</b>/12 đúng (đã làm ${I})</div><div>Phần II: <b>${mDung}</b>/16 mệnh đề đúng (đã làm ${mDa})</div><div>Phần III: <b>${IIId}</b>/6 đúng (đã làm ${III})</div>`;
+      navEl.innerHTML = navDot();
+    };
+
+    // Vẽ đề tuần (22 câu) hoặc câu đúng/sai ngày (chỉ Phần II)
+    const veDeTuan = () => {
+      $('#deTuan').innerHTML = phan('Phần I. Trắc nghiệm', '12 câu · chọn một đáp án, đáp án đúng và sai hiện ngay') + de.I.map((c, i) => cardI(c, i)).join('') + phan('Phần II. Đúng hay sai', '4 câu · mỗi câu 4 mệnh đề') + de.II.map((c, i) => cardII(c, i)).join('') + phan('Phần III. Trả lời ngắn', '6 câu · nhập đáp số rồi bấm Kiểm tra') + de.III.map((c, i) => cardIII(c, i)).join('');
+      capNhatDiem();
+    };
+    const veNgay = () => {
+      $('#deNgay').innerHTML = phan('Câu đúng hay sai hôm nay', 'Chọn Đúng hoặc Sai cho từng mệnh đề') + de.II.map((c, i) => cardII(c, i)).join('');
+    };
+
+    const veNgayNav = () => {
       const k = iso(ngay);
       $('#tenNgay').textContent = ngay.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
-      $('#tenBo').textContent = `Đề Toán ${lop} · 22 câu`;
+      $('#tenBo').textContent = `Toán ${lop} · 1 câu đúng sai`;
       $('#toi').disabled = +ngay >= +homNay;
-      veDe(boDe22(lop, k));
       const xong = daXong().includes(k);
-      $('#xong').textContent = xong ? '🎉 Đã làm xong ngày này' : '✅ Em đã làm xong hôm nay';
+      $('#xong').textContent = xong ? '🎉 Đã làm xong hôm nay' : '✅ Em đã làm xong hôm nay';
       $('#xong').disabled = xong || k !== iso(homNay);
       const n = chuoi(); $('#chuoi').textContent = n ? `🔥 Chuỗi ${n} ngày liên tiếp` : '';
+    };
+    const veTuanNav = () => {
+      const kh = khoaTuan(tuanRef);
+      $('#tenTuan').textContent = `Đề tuần ${kh.replace('-', ' · ')}`;
+      $('#tenBoTuan').textContent = `Toán ${lop} · 22 câu`;
+      $('#toiTuan').disabled = khoaTuan(tuanRef) >= khoaTuan(homNay);
+    };
+
+    const ve = () => {
+      document.querySelectorAll('#chonLop button').forEach((b) => b.classList.toggle('dang', +b.dataset.lop === lop));
+      document.querySelectorAll('#chonMode button').forEach((b) => b.classList.toggle('dang', b.dataset.mode === mode));
+      $('#pNgay').hidden = mode !== 'ngay'; $('#pTuan').hidden = mode !== 'tuan';
+      tl = {};
+      if (mode === 'ngay') {
+        const one = dungSaiNgay(lop, iso(ngay));
+        de = { I: [], II: [one], III: [] };
+        veNgay(); veNgayNav();
+      } else {
+        de = boDeTuan(lop, khoaTuan(tuanRef));
+        veDeTuan(); veTuanNav();
+      }
       try { localStorage.setItem('namcau:chon', JSON.stringify({ lop })); } catch (e) {}
     };
-    $('#de').addEventListener('click', (e) => { const b = e.target.closest('.nc-xem'); if (!b) return; const d = b.nextElementSibling; d.hidden = !d.hidden; b.textContent = d.hidden ? 'Xem đáp án' : 'Ẩn đáp án'; });
-    $('#hienHet').addEventListener('click', () => document.querySelectorAll('.nc-da').forEach((d) => { d.hidden = false; d.previousElementSibling.textContent = 'Ẩn đáp án'; }));
+
+    const handler = (e) => {
+      const opt = e.target.closest('.ex-opt');
+      if (opt && !opt.disabled) { const id = opt.dataset.q; tl[id] = +opt.dataset.k; const i = +id.slice(1); $(`#q-${id}`).outerHTML = cardI(de.I[i], i); capNhatDiem(); return; }
+      const tf = e.target.closest('.ex-tf-btn');
+      if (tf && !tf.disabled) { const key = `${tf.dataset.q}_${tf.dataset.k}`; tl[key] = tf.dataset.v === 'true'; const i = +tf.dataset.q.slice(2); $(`#q-${tf.dataset.q}`).outerHTML = cardII(de.II[i], i); capNhatDiem(); return; }
+      const kt = e.target.closest('.ex-btn');
+      if (kt && !kt.disabled) { const id = kt.dataset.kt; const i = +id.slice(3); const v = $(`#in-${id}`).value; if (!v.trim()) return; tl[id] = norm(v) === norm(de.III[i].dapSo); $(`#q-${id}`).outerHTML = cardIII(de.III[i], i); capNhatDiem(); return; }
+      const sol = e.target.closest('.ex-sol');
+      if (sol) { const box = sol.nextElementSibling; box.hidden = !box.hidden; sol.textContent = box.hidden ? 'Xem lời giải' : 'Ẩn lời giải'; }
+    };
+    $('#deNgay').addEventListener('click', handler);
+    $('#deTuan').addEventListener('click', handler);
+    $('#navDot').addEventListener('click', (e) => { const b = e.target.closest('.ex-dot'); if (!b) return; const el = document.getElementById(b.dataset.go); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    $('#hienHet').addEventListener('click', () => document.querySelectorAll('#deTuan .ex-loigiai').forEach((d) => { d.hidden = false; const s = d.previousElementSibling; if (s) s.textContent = 'Ẩn lời giải'; }));
     $('#chonLop').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { lop = +b.dataset.lop; ve(); } });
+    $('#chonMode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { mode = b.dataset.mode; ve(); } });
     $('#lui').addEventListener('click', () => { ngay.setDate(ngay.getDate() - 1); ve(); });
     $('#toi').addEventListener('click', () => { if (+ngay < +homNay) { ngay.setDate(ngay.getDate() + 1); ve(); } });
+    $('#luiTuan').addEventListener('click', () => { tuanRef.setDate(tuanRef.getDate() - 7); ve(); });
+    $('#toiTuan').addEventListener('click', () => { if (khoaTuan(tuanRef) < khoaTuan(homNay)) { tuanRef.setDate(tuanRef.getDate() + 7); ve(); } });
     $('#xong').addEventListener('click', () => { const s = daXong(); s.push(iso(homNay)); try { localStorage.setItem('namcau:xong', JSON.stringify([...new Set(s)].slice(-400))); } catch (e) {} ve(); });
     ve();
   </script>
 </Layout>
+
+<style is:global>
+  .ex-khung { padding-top: 24px; }
+  .ex-layout { display: grid; grid-template-columns: 1fr 270px; gap: 20px; align-items: start; margin-top: 16px; }
+  @media (max-width: 920px) { .ex-layout { grid-template-columns: 1fr; } }
+  .ex-side { position: sticky; top: 74px; background: var(--card, #fff); border: 1px solid var(--line, #e5e7eb); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  @media (max-width: 920px) { .ex-side { position: static; order: -1; } }
+  .ex-side-tieude { font-weight: 800; }
+  .ex-diem { font-size: .88rem; display: grid; gap: 4px; }
+  .ex-nav-tieu { font-size: .75rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-top: 6px; }
+  .ex-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .ex-dot { padding: 6px 0; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-weight: 600; font-size: .84rem; cursor: pointer; }
+  .ex-dot.res-ok { background: #dcfce7; border-color: #15803d; color: #15803d; }
+  .ex-dot.res-err { background: #fee2e2; border-color: #b91c1c; color: #b91c1c; }
+  .ex-dot.res-part { background: #fef3c7; border-color: #b45309; color: #b45309; }
+  .ex-sec { background: #1e293b; color: #fff; padding: 12px 18px; border-radius: 12px; margin: 22px 0 14px; }
+  .ex-sec h2 { margin: 0; font-size: 1.05rem; color: #fff; }
+  .ex-sec p { margin: 4px 0 0; font-size: .88rem; color: #cbd5e1; }
+  .ex-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; scroll-margin-top: 90px; }
+  .ex-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .ex-num { font-weight: 700; color: #1e40af; }
+  .ex-chu-de { font-size: .8rem; font-weight: 700; color: #64748b; text-transform: uppercase; }
+  .ex-tag { font-size: .8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+  .ex-tag.ok { background: #dcfce7; color: #15803d; }
+  .ex-tag.err { background: #fee2e2; color: #b91c1c; }
+  .ex-mc { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+  @media (max-width: 600px) { .ex-mc { grid-template-columns: 1fr; } }
+  .ex-opt { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 10px; background: #fff; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+  .ex-opt:hover:not(:disabled) { border-color: #93c5fd; background: #f8fafc; }
+  .ex-opt:disabled { cursor: default; }
+  .ex-chu { width: 26px; height: 26px; border-radius: 50%; background: #e2e8f0; color: #334155; font-weight: 700; font-size: .88rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ex-opt.ex-chon { border-color: #1e40af; background: #eff6ff; }
+  .ex-opt.ex-chon .ex-chu { background: #1e40af; color: #fff; }
+  .ex-opt.ex-dung { border-color: #86efac !important; background: #dcfce7 !important; }
+  .ex-opt.ex-dung .ex-chu { background: #15803d !important; color: #fff !important; }
+  .ex-opt.ex-sai { border-color: #fca5a5 !important; background: #fee2e2 !important; }
+  .ex-opt.ex-sai .ex-chu { background: #b91c1c !important; color: #fff !important; }
+  .ex-tf { margin-top: 12px; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; }
+  .ex-tf-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #fff; flex-wrap: wrap; }
+  .ex-tf-row:last-child { border-bottom: none; }
+  .ex-tf-row.ok { background: #dcfce7; }
+  .ex-tf-row.err { background: #fee2e2; }
+  .ex-tf-t { flex: 1; min-width: 200px; }
+  .ex-tf-btns { display: flex; gap: 6px; align-items: center; }
+  .ex-tf-btn { padding: 5px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #fff; font-weight: 600; font-size: .85rem; cursor: pointer; }
+  .ex-tf-btn.chon { background: #1e40af; color: #fff; border-color: #1e40af; }
+  .ex-tf-btn:disabled { cursor: default; opacity: .9; }
+  .ex-sa { margin-top: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ex-input { width: 220px; padding: 9px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 1rem; font-weight: 600; }
+  .ex-input:focus { outline: none; border-color: #1e40af; }
+  .ex-input.ex-sa-ok { border-color: #15803d; background: #dcfce7; color: #15803d; }
+  .ex-input.ex-sa-err { border-color: #b91c1c; background: #fee2e2; color: #b91c1c; }
+  .ex-btn { padding: 9px 16px; border: 0; border-radius: 10px; background: #1e40af; color: #fff; font-weight: 700; cursor: pointer; }
+  .ex-btn:disabled { opacity: .5; cursor: default; }
+  .ex-hien { margin-top: 10px; }
+  .ex-sol { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 10px; font-size: .86rem; font-weight: 600; cursor: pointer; }
+  .ex-loigiai { margin-top: 10px; padding: 12px 14px; background: #f8fafc; border-left: 4px solid #1e40af; border-radius: 8px; font-size: .95rem; }
+  @media print { .ex-side, .ex-sol, .ex-btn, .ex-tf-btns, .ex-sa, .nc-chon, .nc-ngay, .nc-cuoi { display: none !important; } .ex-layout { display: block; } .ex-loigiai { display: none; } }
+</style>

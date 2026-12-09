@@ -100,3 +100,12 @@ export const boDe22 = (lop, ngay) => {
   const r = taoR(`de22|${ngay}|${lop}`);
   return { lop, ngay, I: phanI(lop, r), II: phanII(lop, r), III: phanIII(lop, r) };
 };
+
+// Chuyên mục 1: mỗi ngày một câu đúng/sai (một câu, 4 mệnh đề). Cùng lớp cùng ngày thì ra cùng một câu.
+export const dungSaiNgay = (lop, ngay) => {
+  const r = taoR(`ds|${ngay}|${lop}`);
+  return { ...phanII(lop, r)[0], phan: 'II' };
+};
+
+// Chuyên mục 2: mỗi tuần một đề (22 câu). Khóa tuần dạng "2026-W50"; cùng lớp cùng tuần thì ra cùng một đề.
+export const boDeTuan = (lop, khoaTuan) => boDe22(lop, `tuan|${khoaTuan}`);
