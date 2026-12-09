@@ -1,0 +1,44 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const u = (p) => import.meta.env.BASE_URL + p;
+---
+<Layout title="Ngân hàng câu hỏi" moTa="Ngân hàng câu hỏi trắc nghiệm Toán 10, 11, 12: lọc theo lớp, chương, tìm theo từ khoá, có đáp án và lời giải.">
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Ngân hàng câu hỏi</div>
+    <h1>📚 Ngân hàng câu hỏi</h1>
+    <p>Lọc theo lớp và chương, tìm theo từ khoá. Bấm "Xem đáp án" để kiểm tra và xem lời giải ngắn.</p>
+  </div></section>
+  <div class="khung" style="padding-top:24px">
+    <div class="loc" style="flex-wrap:wrap;gap:12px;align-items:center">
+      <label>Lớp <select id="lop"><option value="10">Toán 10</option><option value="11">Toán 11</option><option value="12" selected>Toán 12</option></select></label>
+      <label>Chương <select id="chuong"></select></label>
+      <label style="flex:1;min-width:200px">Tìm <input id="tim" type="search" placeholder="Nhập từ khoá, ví dụ: tập hợp, logarit" style="width:100%"></label>
+    </div>
+    <p class="chu-nho" id="tongSo"></p>
+    <ol class="nc-ds" id="ds"></ol>
+  </div>
+  <script>
+    import katex from 'katex';
+    import { NGAN_HANG as data } from '../../data/nganhang.js';
+    const tex = (t) => t.split(/(\$[^$]+\$)/g).map((p) => /^\$[^$]+\$$/.test(p) ? katex.renderToString(p.slice(1, -1), { throwOnError: false }) : p.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('');
+    const $ = (s) => document.querySelector(s);
+    const KY = ['A', 'B', 'C', 'D'];
+    const lopSel = $('#lop'), chuongSel = $('#chuong'), timBox = $('#tim');
+    const dungChuong = () => {
+      const lop = +lopSel.value;
+      const cac = [...new Map(data.filter((q) => q.lop === lop).map((q) => [q.chuongSo, q.chuong])).entries()];
+      chuongSel.innerHTML = '<option value="">Tất cả chương</option>' + cac.map(([so, ten]) => `<option value="${so}">${ten}</option>`).join('');
+    };
+    const ve = () => {
+      const lop = +lopSel.value, cs = chuongSel.value, tu = timBox.value.trim().toLowerCase();
+      const ds = data.filter((q) => q.lop === lop && (!cs || q.chuongSo === cs) && (!tu || (q.h + ' ' + q.chuong).toLowerCase().includes(tu)));
+      $('#tongSo').textContent = `Có ${ds.length} câu.`;
+      $('#ds').innerHTML = ds.map((q) => `<li class="nc-cau"><span class="nc-chu-de">${q.chuong}</span><div class="nc-de">${tex(q.h)}</div><ul style="list-style:none;padding:0;margin:8px 0">${q.p.map((x, i) => `<li>${KY[i]}. ${tex(x)}</li>`).join('')}</ul><button class="nc-xem khong-in" data-i="${q.id}">Xem đáp án</button><div class="nc-da" hidden>Đáp án: <b>${KY[q.d]}</b>. ${tex(q.g)}</div></li>`).join('') || '<li class="chu-nho">Không có câu nào phù hợp.</li>';
+    };
+    lopSel.addEventListener('change', () => { dungChuong(); ve(); });
+    chuongSel.addEventListener('change', ve);
+    timBox.addEventListener('input', ve);
+    $('#ds').addEventListener('click', (e) => { const b = e.target.closest('.nc-xem'); if (!b) return; const d = b.nextElementSibling; d.hidden = !d.hidden; b.textContent = d.hidden ? 'Xem đáp án' : 'Ẩn đáp án'; });
+    dungChuong(); ve();
+  </script>
+</Layout>

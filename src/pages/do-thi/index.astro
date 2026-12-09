@@ -1,0 +1,112 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const u = (p) => import.meta.env.BASE_URL + p;
+---
+<Layout title="Đồ thị, BBT và biểu diễn nghiệm" moTa="Vẽ parabol và bảng biến thiên hàm bậc hai; vẽ miền nghiệm bất phương trình bậc nhất hai ẩn, ngay trên trình duyệt.">
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Đồ thị và BBT</div>
+    <h1>📈 Đồ thị, bảng biến thiên và miền nghiệm</h1>
+    <p>Nhập hệ số, trang tự vẽ đồ thị, lập bảng biến thiên và tô miền nghiệm. Chạy hoàn toàn trên trình duyệt, không cần mạng.</p>
+  </div></section>
+  <div class="khung" style="padding-top:24px">
+    <div class="loc" id="tab">
+      <button class="chip dang" data-tab="parabol">Hàm bậc hai &amp; BBT</button>
+      <button class="chip" data-tab="miennghiem">Miền nghiệm bất phương trình</button>
+    </div>
+
+    <div id="parabol" class="tab-noi">
+      <div class="loc" style="gap:12px;flex-wrap:wrap;align-items:center">
+        <label>a <input id="pa" type="number" value="1" step="any" style="width:90px"></label>
+        <label>b <input id="pb" type="number" value="-2" step="any" style="width:90px"></label>
+        <label>c <input id="pc" type="number" value="-3" step="any" style="width:90px"></label>
+      </div>
+      <p id="pKq" class="chu-nho" style="margin-top:12px"></p>
+      <div id="pBBT" style="overflow-x:auto;margin:12px 0"></div>
+      <canvas id="pCv" width="560" height="560" style="max-width:100%;height:auto;border:1px solid var(--vien,#e5e7eb);border-radius:12px"></canvas>
+    </div>
+
+    <div id="miennghiem" class="tab-noi" hidden>
+      <div class="loc" style="gap:12px;flex-wrap:wrap;align-items:center">
+        <label>a <input id="ma" type="number" value="1" step="any" style="width:90px"></label>
+        <label>b <input id="mb" type="number" value="2" step="any" style="width:90px"></label>
+        <label>Dấu <select id="mop"><option value="<=">≤</option><option value="<"><</option><option value=">=">≥</option><option value=">">></option></select></label>
+        <label>c <input id="mc" type="number" value="4" step="any" style="width:90px"></label>
+      </div>
+      <p class="chu-nho" style="margin-top:8px">Bất phương trình dạng <i>ax + by</i> (dấu) <i>c</i>. Đường liền là bờ thuộc miền nghiệm (≤, ≥); đường đứt là bờ không thuộc (&lt;, &gt;).</p>
+      <p id="mKq" class="chu-nho"></p>
+      <canvas id="mCv" width="560" height="560" style="max-width:100%;height:auto;border:1px solid var(--vien,#e5e7eb);border-radius:12px"></canvas>
+    </div>
+  </div>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const fmt = (x) => (Math.abs(x - Math.round(x)) < 1e-9 ? String(Math.round(x)) : (+x.toFixed(4)).toString().replace('.', ','));
+    const W = 10; // khung nhìn: x, y ∈ [-W; W]
+
+    // ---- Tab ----
+    document.querySelectorAll('#tab button').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#tab button').forEach((x) => x.classList.toggle('dang', x === b));
+      document.querySelectorAll('.tab-noi').forEach((t) => { t.hidden = t.id !== b.dataset.tab; });
+    }));
+
+    // ---- Canvas chung ----
+    const khungTranh = (cv) => {
+      const ctx = cv.getContext('2d'); const w = cv.width, h = cv.height;
+      const px = (x) => ((x + W) / (2 * W)) * w; const py = (y) => ((W - y) / (2 * W)) * h;
+      ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#eef2f7'; ctx.lineWidth = 1;
+      for (let k = -W; k <= W; k++) { ctx.beginPath(); ctx.moveTo(px(k), 0); ctx.lineTo(px(k), h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, py(k)); ctx.lineTo(w, py(k)); ctx.stroke(); }
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, py(0)); ctx.lineTo(w, py(0)); ctx.moveTo(px(0), 0); ctx.lineTo(px(0), h); ctx.stroke();
+      ctx.fillStyle = '#475569'; ctx.font = '12px sans-serif';
+      for (let k = -W; k <= W; k += 2) { if (k !== 0) { ctx.fillText(String(k), px(k) - 6, py(0) + 14); ctx.fillText(String(k), px(0) + 5, py(k) + 4); } }
+      ctx.fillText('O', px(0) + 5, py(0) + 14);
+      return { ctx, px, py, w, h };
+    };
+
+    // ---- Hàm bậc hai ----
+    const veParabol = () => {
+      const a = +$('#pa').value, b = +$('#pb').value, c = +$('#pc').value;
+      const cv = $('#pCv'); if (!a) { $('#pKq').textContent = 'Hệ số a phải khác 0.'; $('#pBBT').innerHTML = ''; khungTranh(cv); return; }
+      const D = b * b - 4 * a * c, xI = -b / (2 * a), yI = -D / (4 * a);
+      $('#pKq').innerHTML = `y = ${fmt(a)}x² ${b < 0 ? '−' : '+'} ${fmt(Math.abs(b))}x ${c < 0 ? '−' : '+'} ${fmt(Math.abs(c))}. Đỉnh I(${fmt(xI)}; ${fmt(yI)}), Δ = ${fmt(D)}, trục đối xứng x = ${fmt(xI)}.`;
+      const lo = a > 0 ? ['+∞', '−∞'] : ['−∞', '+∞'];
+      const mui = a > 0 ? ['↘', '↗'] : ['↗', '↘'];
+      $('#pBBT').innerHTML = `<table style="border-collapse:collapse;text-align:center;min-width:360px">
+        <tr><td style="border:1px solid #cbd5e1;padding:8px">x</td><td style="border:1px solid #cbd5e1;padding:8px">−∞</td><td style="border:1px solid #cbd5e1;padding:8px">${fmt(xI)}</td><td style="border:1px solid #cbd5e1;padding:8px">+∞</td></tr>
+        <tr><td style="border:1px solid #cbd5e1;padding:8px">y</td><td style="border:1px solid #cbd5e1;padding:8px">${lo[0]}</td><td style="border:1px solid #cbd5e1;padding:8px">${a > 0 ? '' : ''}${fmt(yI)}</td><td style="border:1px solid #cbd5e1;padding:8px">${lo[1]}</td></tr>
+        <tr><td style="border:1px solid #cbd5e1;padding:8px"></td><td style="border:1px solid #cbd5e1;padding:8px;font-size:18px">${mui[0]}</td><td style="border:1px solid #cbd5e1;padding:8px"></td><td style="border:1px solid #cbd5e1;padding:8px;font-size:18px">${mui[1]}</td></tr>
+      </table><p class="chu-nho">${a > 0 ? `Hàm số nghịch biến trên (−∞; ${fmt(xI)}), đồng biến trên (${fmt(xI)}; +∞); giá trị nhỏ nhất y = ${fmt(yI)}.` : `Hàm số đồng biến trên (−∞; ${fmt(xI)}), nghịch biến trên (${fmt(xI)}; +∞); giá trị lớn nhất y = ${fmt(yI)}.`}</p>`;
+
+      const { ctx, px, py } = khungTranh(cv);
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3; ctx.beginPath(); let dau = true;
+      for (let x = -W; x <= W; x += 0.02) { const y = a * x * x + b * x + c; if (Math.abs(y) > W * 3) { dau = true; continue; } if (dau) { ctx.moveTo(px(x), py(y)); dau = false; } else ctx.lineTo(px(x), py(y)); }
+      ctx.stroke();
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px(xI), 0); ctx.lineTo(px(xI), cv.height); ctx.stroke(); ctx.setLineDash([]);
+      if (Math.abs(xI) <= W && Math.abs(yI) <= W) { ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(px(xI), py(yI), 5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#0f172a'; ctx.fillText(`I(${fmt(xI)}; ${fmt(yI)})`, px(xI) + 8, py(yI) - 8); }
+    };
+
+    // ---- Miền nghiệm ----
+    const veMien = () => {
+      const a = +$('#ma').value, b = +$('#mb').value, c = +$('#mc').value, op = $('#mop').value;
+      const cv = $('#mCv'); const { ctx, px, py, w, h } = khungTranh(cv);
+      if (!a && !b) { $('#mKq').textContent = 'Cần ít nhất một trong hai hệ số a, b khác 0.'; return; }
+      const dung = (x, y) => { const v = a * x + b * y; return op === '<=' ? v <= c : op === '<' ? v < c : op === '>=' ? v >= c : v > c; };
+      // Tô miền nghiệm
+      ctx.fillStyle = 'rgba(37,99,235,0.18)';
+      for (let i = 0; i < w; i += 3) for (let j = 0; j < h; j += 3) { const x = (i / w) * 2 * W - W, y = W - (j / h) * 2 * W; if (dung(x, y)) ctx.fillRect(i, j, 3, 3); }
+      // Đường bờ
+      ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 2.5; ctx.setLineDash(op === '<' || op === '>' ? [8, 6] : []);
+      ctx.beginPath();
+      if (b !== 0) { const y1 = (c - a * -W) / b, y2 = (c - a * W) / b; ctx.moveTo(px(-W), py(y1)); ctx.lineTo(px(W), py(y2)); }
+      else { ctx.moveTo(px(c / a), 0); ctx.lineTo(px(c / a), h); }
+      ctx.stroke(); ctx.setLineDash([]);
+      // Kiểm tra gốc O
+      const oOK = dung(0, 0);
+      $('#mKq').textContent = `Thay O(0; 0) vào ${fmt(a)}x + ${fmt(b)}y ${op.replace('<=', '≤').replace('>=', '≥')} ${fmt(c)}: ${oOK ? 'đúng' : 'sai'}, nên miền nghiệm ${oOK ? 'chứa' : 'không chứa'} gốc O.`;
+    };
+
+    ['#pa', '#pb', '#pc'].forEach((s) => $(s).addEventListener('input', veParabol));
+    ['#ma', '#mb', '#mc', '#mop'].forEach((s) => $(s).addEventListener('input', veMien));
+    veParabol(); veMien();
+  </script>
+</Layout>
