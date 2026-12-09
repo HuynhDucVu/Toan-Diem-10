@@ -2,7 +2,7 @@
 
 Trang web học liệu Toán THPT miễn phí (SGK Kết nối tri thức) của giáo viên Huỳnh Đức Vũ.
 
-- Xem trang: https://huynhducvu.github.io/Toan-diem-10/
+- Xem trang: https://huynhducvu.github.io/Toan-Diem-10/
 - Công nghệ: Astro, KaTeX, Pagefind (tìm kiếm). Mỗi lần đẩy lên nhánh `main`, GitHub Actions tự dựng và cập nhật trang.
 
 ## Sửa nội dung
@@ -12,6 +12,6 @@ Trang web học liệu Toán THPT miễn phí (SGK Kết nối tri thức) của
 ## Chạy trên máy
 ```
 npm install
-npm run dev      # xem thử tại http://localhost:4321/Toan-diem-10/
+npm run dev      # xem thử tại http://localhost:4321/Toan-Diem-10/
 npm run build    # dựng bản đưa lên web vào thư mục dist/
 ```
