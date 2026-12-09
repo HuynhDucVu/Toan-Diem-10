@@ -1,0 +1,39 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Tex from '../components/Tex.astro';
+import { LOP } from '../data/chuongtrinh.js';
+const u = (p) => import.meta.env.BASE_URL + p;
+---
+<Layout title="Thẻ ôn tập" moTa="Thẻ ôn tập công thức Toán 10, 11, 12 theo từng chương, in ra để mang theo ôn thi.">
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Thẻ ôn tập</div>
+    <h1>🃏 Thẻ ôn tập</h1>
+    <p>Mỗi chương một thẻ công thức. Chọn lớp rồi bấm In thẻ: mỗi thẻ in gọn trên một ô, cắt ra mang theo ôn bài.</p>
+  </div></section>
+  <div class="khung" style="padding-top:24px">
+    <div class="nc-chon khong-in">
+      <div class="loc" id="locThe">{LOP.map((l, i) => <button data-lop={l.so} class={i === 2 ? 'dang' : ''}>Toán {l.so}</button>)}</div>
+      <button class="nut nut-chinh" onclick="window.print()">🖨 In thẻ</button>
+    </div>
+    {LOP.map((l, i) => (
+      <section class="bo-the" data-lop={l.so} hidden={i !== 2}>
+        <h2 class="chi-in">Thẻ ôn tập Toán {l.so}</h2>
+        <div class="luoi-the">
+          {l.chuong.map((c) => (
+            <article class="the-ot" style={`--mau:${l.mau}`}>
+              <header><span>Toán {l.so} · Chương {c.so}</span><b>{c.ten}</b></header>
+              <ul>{c.congThuc.map(([ten, f]) => <li><small>{ten}</small><Tex f={f} block /></li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+  <script is:inline>
+    document.getElementById('locThe').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      document.querySelectorAll('#locThe button').forEach((x) => x.classList.toggle('dang', x === b));
+      document.querySelectorAll('.bo-the').forEach((s) => (s.hidden = s.dataset.lop !== b.dataset.lop));
+    });
+  </script>
+</Layout>

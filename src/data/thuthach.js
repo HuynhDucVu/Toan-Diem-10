@@ -18,8 +18,8 @@ export const THU_THACH = {
       { h: '$\\cos 120^\\circ$ bằng', p: ['$-\\dfrac12$', '$\\dfrac12$', '$-\\dfrac{\\sqrt3}{2}$', '$\\dfrac{\\sqrt3}{2}$'], d: 0, g: '$\\cos120^\\circ=-\\cos60^\\circ=-\\tfrac12$.' },
     ] },
     IV: { ggb: { app: 'geometry', lenh: ['u=Vector((1,2))', 'v=Vector((3,-1))', 'Angle(u,v)'], nhan: 'Vẽ vectơ, đo góc' }, cau: [
-      { h: 'Cho $\\vec a=(1;2)$, $\\vec b=(3;-1)$. Tích vô hướng $\\vec a\\cdot\\vec b$ bằng', p: ['$1$', '$5$', '$-1$', '$7$'], d: 0, g: '$1\\cdot3+2\\cdot(-1)=1$.' },
-      { h: 'Độ dài của $\\vec a=(3;4)$ là', p: ['$5$', '$7$', '$25$', '$\\sqrt7$'], d: 0, g: '$|\\vec a|=\\sqrt{9+16}=5$.' },
+      { h: 'Cho $\\overrightarrow{a}=(1;2)$, $\\overrightarrow{b}=(3;-1)$. Tích vô hướng $\\overrightarrow{a}\\cdot\\overrightarrow{b}$ bằng', p: ['$1$', '$5$', '$-1$', '$7$'], d: 0, g: '$1\\cdot3+2\\cdot(-1)=1$.' },
+      { h: 'Độ dài của $\\overrightarrow{a}=(3;4)$ là', p: ['$5$', '$7$', '$25$', '$\\sqrt7$'], d: 0, g: '$|\\overrightarrow{a}|=\\sqrt{9+16}=5$.' },
       { h: 'Cho hình bình hành $ABCD$. Vectơ $\\overrightarrow{AB}+\\overrightarrow{AD}$ bằng', p: ['$\\overrightarrow{AC}$', '$\\overrightarrow{BD}$', '$\\overrightarrow{CA}$', '$\\overrightarrow{DB}$'], d: 0, g: 'Quy tắc hình bình hành.' },
     ] },
     V: { cau: [
@@ -35,7 +35,7 @@ export const THU_THACH = {
     VII: { ggb: { app: 'graphing', lenh: ['c:(x-1)^2+(y+2)^2=9', 'd:3x+4y-1=0', 'M=(1,2)', 'Distance(M,d)'], nhan: 'Vẽ đường tròn, đường thẳng' }, cau: [
       { h: 'Khoảng cách từ $M(1;2)$ đến $\\Delta: 3x+4y-1=0$ là', p: ['$2$', '$10$', '$\\dfrac{11}{5}$', '$1$'], d: 0, g: '$d=\\tfrac{|3+8-1|}{5}=2$.' },
       { h: 'Đường tròn $(x-1)^2+(y+2)^2=9$ có tâm và bán kính', p: ['$I(1;-2),\\ R=3$', '$I(-1;2),\\ R=3$', '$I(1;-2),\\ R=9$', '$I(-1;2),\\ R=9$'], d: 0, g: 'So với $(x-a)^2+(y-b)^2=R^2$.' },
-      { h: 'Đường thẳng qua $A(1;1)$, có vectơ pháp tuyến $\\vec n=(2;3)$ là', p: ['$2x+3y-5=0$', '$2x+3y+5=0$', '$3x+2y-5=0$', '$2x-3y+1=0$'], d: 0, g: '$2(x-1)+3(y-1)=0$.' },
+      { h: 'Đường thẳng qua $A(1;1)$, có vectơ pháp tuyến $\\overrightarrow{n}=(2;3)$ là', p: ['$2x+3y-5=0$', '$2x+3y+5=0$', '$3x+2y-5=0$', '$2x-3y+1=0$'], d: 0, g: '$2(x-1)+3(y-1)=0$.' },
     ] },
     VIII: { cau: [
       { h: '$C_5^2$ bằng', p: ['$10$', '$20$', '$5$', '$25$'], d: 0, g: '$C_5^2=\\tfrac{5\\cdot4}{2}=10$.' },
@@ -102,8 +102,8 @@ export const THU_THACH = {
       { h: 'Giá trị lớn nhất của $y=x^3-3x$ trên $[0;2]$ là', p: ['$2$', '$0$', '$-2$', '$1$'], d: 0, g: '$y(0)=0$, $y(1)=-2$, $y(2)=2$.' },
     ] },
     II: { ggb: { app: '3d', lenh: ['A=(1,2,3)', 'B=(3,0,1)', 'Vector(A,B)', 'Midpoint(A,B)'], nhan: 'Vẽ vectơ trong Oxyz' }, cau: [
-      { h: 'Cho $\\vec a=(1;2;3)$, $\\vec b=(2;0;-1)$. Tích vô hướng $\\vec a\\cdot\\vec b$ bằng', p: ['$-1$', '$5$', '$1$', '$2$'], d: 0, g: '$2+0-3=-1$.' },
-      { h: 'Độ dài của $\\vec a=(2;-1;2)$ là', p: ['$3$', '$9$', '$\\sqrt5$', '$5$'], d: 0, g: '$\\sqrt{4+1+4}=3$.' },
+      { h: 'Cho $\\overrightarrow{a}=(1;2;3)$, $\\overrightarrow{b}=(2;0;-1)$. Tích vô hướng $\\overrightarrow{a}\\cdot\\overrightarrow{b}$ bằng', p: ['$-1$', '$5$', '$1$', '$2$'], d: 0, g: '$2+0-3=-1$.' },
+      { h: 'Độ dài của $\\overrightarrow{a}=(2;-1;2)$ là', p: ['$3$', '$9$', '$\\sqrt5$', '$5$'], d: 0, g: '$\\sqrt{4+1+4}=3$.' },
       { h: 'Trung điểm của đoạn $AB$ với $A(1;2;3)$, $B(3;0;1)$ là', p: ['$(2;1;2)$', '$(4;2;4)$', '$(1;-1;-1)$', '$(2;2;2)$'], d: 0, g: 'Lấy trung bình cộng từng toạ độ.' },
     ] },
     III: { cau: [

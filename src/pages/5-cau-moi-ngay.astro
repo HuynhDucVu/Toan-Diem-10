@@ -1,0 +1,68 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { MUC } from '../data/namcau.js';
+const u = (p) => import.meta.env.BASE_URL + p;
+---
+<Layout title="5 câu mỗi ngày" moTa="Mỗi ngày 5 câu Toán 10, 11, 12 với 3 mức độ: Cơ bản, Vận dụng, Nâng cao. Có đáp án, in được phiếu.">
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / 5 câu mỗi ngày</div>
+    <h1>🗓️ 5 câu mỗi ngày</h1>
+    <p>Mỗi ngày một bộ 5 câu mới cho từng lớp và từng mức. Làm ra giấy, rồi bấm xem đáp án để tự chấm. Cả lớp cùng ngày sẽ có cùng một bộ câu.</p>
+  </div></section>
+  <div class="khung nam-cau" style="padding-top:24px">
+    <div class="nc-chon khong-in">
+      <div class="loc" id="chonLop"><button data-lop="10">Lớp 10</button><button data-lop="11">Lớp 11</button><button data-lop="12" class="dang">Lớp 12</button></div>
+      <div class="loc" id="chonMuc">{MUC.map((m, i) => <button data-muc={m.id} class={i === 0 ? 'dang' : ''} title={m.mo}>{m.ten}</button>)}</div>
+    </div>
+    <div class="nc-ngay">
+      <button class="nut nut-phu khong-in" id="lui" aria-label="Ngày trước">◀</button>
+      <div><b id="tenNgay"></b><div class="chu-nho" id="tenBo"></div></div>
+      <button class="nut nut-phu khong-in" id="toi" aria-label="Ngày sau">▶</button>
+    </div>
+    <ol class="nc-ds" id="ds"></ol>
+    <div class="nc-cuoi khong-in">
+      <button class="nut nut-phu" id="hienHet">👁 Hiện tất cả đáp án</button>
+      <button class="nut nut-phu" onclick="window.print()">🖨 In phiếu</button>
+      <button class="nut nut-chinh" id="xong">✅ Em đã làm xong hôm nay</button>
+      <span class="chu-nho" id="chuoi"></span>
+    </div>
+  </div>
+  <script>
+    import katex from 'katex';
+    import { MUC, boCau } from '../data/namcau.js';
+    const $ = (s) => document.querySelector(s);
+    const tex = (t) => t.split(/(\$[^$]+\$)/g).map((p) => /^\$[^$]+\$$/.test(p) ? katex.renderToString(p.slice(1, -1), { throwOnError: false }) : p.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('');
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const homNay = new Date(); homNay.setHours(0, 0, 0, 0);
+    const q = new URLSearchParams(location.search);
+    let ngay = q.get('ngay') ? new Date(q.get('ngay') + 'T00:00:00') : new Date(homNay);
+    if (isNaN(ngay) || ngay > homNay) ngay = new Date(homNay);
+    let lop = 12, muc = 'cb';
+    try { const s = JSON.parse(localStorage.getItem('namcau:chon') || '{}'); if (s.lop) lop = s.lop; if (s.muc) muc = s.muc; } catch (e) {}
+    if (q.get('lop')) lop = +q.get('lop'); if (q.get('muc')) muc = q.get('muc');
+    const daXong = () => { try { return JSON.parse(localStorage.getItem('namcau:xong') || '[]'); } catch (e) { return []; } };
+    const chuoi = () => { const s = new Set(daXong()); let n = 0; const d = new Date(homNay); if (!s.has(iso(d))) d.setDate(d.getDate() - 1); while (s.has(iso(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
+    const ve = () => {
+      document.querySelectorAll('#chonLop button').forEach((b) => b.classList.toggle('dang', +b.dataset.lop === lop));
+      document.querySelectorAll('#chonMuc button').forEach((b) => b.classList.toggle('dang', b.dataset.muc === muc));
+      const k = iso(ngay);
+      $('#tenNgay').textContent = ngay.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
+      $('#tenBo').textContent = `Toán ${lop} · ${MUC.find((m) => m.id === muc).ten}`;
+      $('#toi').disabled = +ngay >= +homNay;
+      $('#ds').innerHTML = boCau(lop, muc, k).map((c, i) => `<li class="nc-cau"><span class="nc-chu-de">${c.c}</span><div class="nc-de">${tex(c.h)}</div><button class="nc-xem khong-in" data-i="${i}">Xem đáp án</button><div class="nc-da" hidden>Đáp án: ${tex('$' + c.d + '$')}</div></li>`).join('');
+      const xong = daXong().includes(k);
+      $('#xong').textContent = xong ? '🎉 Đã làm xong ngày này' : '✅ Em đã làm xong hôm nay';
+      $('#xong').disabled = xong || k !== iso(homNay);
+      const n = chuoi(); $('#chuoi').textContent = n ? `🔥 Chuỗi ${n} ngày liên tiếp` : '';
+      try { localStorage.setItem('namcau:chon', JSON.stringify({ lop, muc })); } catch (e) {}
+    };
+    $('#ds').addEventListener('click', (e) => { const b = e.target.closest('.nc-xem'); if (!b) return; const d = b.nextElementSibling; d.hidden = !d.hidden; b.textContent = d.hidden ? 'Xem đáp án' : 'Ẩn đáp án'; });
+    $('#hienHet').addEventListener('click', () => document.querySelectorAll('.nc-da').forEach((d) => { d.hidden = false; d.previousElementSibling.textContent = 'Ẩn đáp án'; }));
+    $('#chonLop').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { lop = +b.dataset.lop; ve(); } });
+    $('#chonMuc').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { muc = b.dataset.muc; ve(); } });
+    $('#lui').addEventListener('click', () => { ngay.setDate(ngay.getDate() - 1); ve(); });
+    $('#toi').addEventListener('click', () => { if (+ngay < +homNay) { ngay.setDate(ngay.getDate() + 1); ve(); } });
+    $('#xong').addEventListener('click', () => { const s = daXong(); s.push(iso(homNay)); try { localStorage.setItem('namcau:xong', JSON.stringify([...new Set(s)].slice(-400))); } catch (e) {} ve(); });
+    ve();
+  </script>
+</Layout>
