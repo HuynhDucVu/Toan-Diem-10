@@ -175,3 +175,31 @@ export const boCau = (lop, muc, ngay) => {
   for (let i = ds.length - 1; i > 0; i--) { const j = Math.floor(r.f() * (i + 1)); [ds[i], ds[j]] = [ds[j], ds[i]]; }
   return ds.slice(0, 5).map((g) => g(r));
 };
+
+// ===== Mỗi ngày một đề =====
+// Ma trận của một đề: số câu theo từng mức độ (tổng 5 câu).
+export const MA_TRAN = [{ muc: 'cb', so: 2 }, { muc: 'vd', so: 2 }, { muc: 'nc', so: 1 }];
+const TEN_MUC = Object.fromEntries(MUC.map((m) => [m.id, m.ten]));
+
+// Rút một đề từ kho theo ma trận. Cùng lớp và cùng ngày thì ra cùng một đề.
+// Ưu tiên không trùng chủ đề trong cùng một đề; nếu kho không đủ chủ đề thì cho phép trùng.
+export const boDe = (lop, ngay) => {
+  const r = taoR(`de|${ngay}|${lop}`);
+  const dau = new Set(); // chủ đề đã dùng trong đề
+  const de = [];
+  for (const { muc, so } of MA_TRAN) {
+    const pool = [...MAU[lop][muc]];
+    for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(r.f() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
+    const dung = new Set(); let lay = 0;
+    for (const uuTien of [true, false]) {
+      pool.forEach((g, idx) => {
+        if (lay >= so || dung.has(idx)) return;
+        const q = g(r);
+        if (uuTien && dau.has(q.c)) return;
+        dung.add(idx); dau.add(q.c); lay++;
+        de.push({ ...q, muc, tenMuc: TEN_MUC[muc] });
+      });
+    }
+  }
+  return de;
+};
