@@ -1,0 +1,105 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const u = (p) => import.meta.env.BASE_URL + p;
+---
+<Layout title="Trộn đề" moTa="Trộn đề trắc nghiệm ngẫu nhiên theo ma trận chương: chọn số câu từng chương, có mã đề, xem trước, in đề và xuất LaTeX.">
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Trộn đề</div>
+    <h1>🔀 Trộn đề theo ma trận</h1>
+    <p>Chọn số câu cho từng chương, bấm "Trộn đề" để có đề mới. Cùng một mã đề và cùng ma trận sẽ cho đúng cùng một đề. Chạy hoàn toàn trên trình duyệt, không cần đăng nhập.</p>
+  </div></section>
+  <div class="khung" style="padding-top:24px">
+    <div class="loc" style="gap:12px;align-items:center;flex-wrap:wrap">
+      <label>Lớp <select id="lop"><option value="10">Toán 10</option><option value="11">Toán 11</option><option value="12" selected>Toán 12</option></select></label>
+      <label>Mã đề <input id="maDe" type="text" placeholder="để trống = ngẫu nhiên" style="width:200px"></label>
+    </div>
+    <div class="the" style="margin-top:16px;overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr><th style="text-align:left;padding:8px">Chương</th><th style="padding:8px">Có sẵn</th><th style="padding:8px">Số câu lấy</th></tr></thead>
+        <tbody id="maTran"></tbody>
+      </table>
+      <p class="chu-nho" id="tongMT"></p>
+    </div>
+    <div class="nc-cuoi khong-in" style="margin:16px 0">
+      <button class="nut nut-chinh" id="tron">🔀 Trộn đề</button>
+      <button class="nut nut-phu" id="hienDA">👁 Hiện đáp án</button>
+      <button class="nut nut-phu" onclick="window.print()">🖨 In đề</button>
+      <button class="nut nut-phu" id="xuatTex">⬇️ Tải LaTeX (.tex)</button>
+    </div>
+    <div id="kq"></div>
+  </div>
+  <script>
+    import katex from 'katex';
+    import { NGAN_HANG as data } from '../../data/nganhang.js';
+    import { CHUONG_THEO_LOP } from '../../data/nganhang.js';
+    import { taoR } from '../../data/namcau.js';
+    const $ = (s) => document.querySelector(s);
+    const KY = ['A', 'B', 'C', 'D'];
+    const tex = (t) => t.split(/(\$[^$]+\$)/g).map((p) => /^\$[^$]+\$$/.test(p) ? katex.renderToString(p.slice(1, -1), { throwOnError: false }) : p.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('');
+    let deHienTai = null;
+
+    const veMaTran = () => {
+      const lop = +$('#lop').value;
+      const cac = CHUONG_THEO_LOP(lop);
+      $('#maTran').innerHTML = cac.map((c) => {
+        const co = data.filter((q) => q.lop === lop && q.chuongSo === c.so).length;
+        return `<tr><td style="padding:6px 8px">${c.ten}</td><td style="text-align:center;padding:6px">${co}</td><td style="text-align:center;padding:6px"><input type="number" min="0" max="${co}" value="${Math.min(1, co)}" data-so="${c.so}" data-co="${co}" style="width:70px"></td></tr>`;
+      }).join('');
+      capNhatTong();
+    };
+    const capNhatTong = () => {
+      let t = 0; document.querySelectorAll('#maTran input').forEach((i) => { t += +i.value || 0; });
+      $('#tongMT').textContent = `Tổng số câu của đề: ${t}`;
+    };
+    $('#maTran').addEventListener('input', (e) => {
+      const i = e.target; const max = +i.dataset.co;
+      if (+i.value > max) i.value = max; if (+i.value < 0) i.value = 0; capNhatTong();
+    });
+    $('#lop').addEventListener('change', veMaTran);
+
+    const tronDe = () => {
+      const lop = +$('#lop').value;
+      const maDe = $('#maDe').value.trim() || String(Math.floor(Math.random() * 1e9));
+      const r = taoR(`de|${maDe}|${lop}`);
+      const chon = [];
+      document.querySelectorAll('#maTran input').forEach((i) => {
+        const so = i.dataset.so; const n = Math.min(+i.value || 0, +i.dataset.co);
+        if (n <= 0) return;
+        const pool = data.filter((q) => q.lop === lop && q.chuongSo === so);
+        for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(r.f() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
+        chon.push(...pool.slice(0, n));
+      });
+      for (let k = chon.length - 1; k > 0; k--) { const j = Math.floor(r.f() * (k + 1)); [chon[k], chon[j]] = [chon[j], chon[k]]; }
+      deHienTai = { maDe, lop, cau: chon };
+      veDe();
+    };
+
+    const veDe = () => {
+      if (!deHienTai) return;
+      const { maDe, lop, cau } = deHienTai;
+      const hien = document.body.dataset.daHien === '1';
+      $('#kq').innerHTML = `<h2>Đề Toán ${lop} · Mã đề ${maDe} · ${cau.length} câu</h2>` + (cau.length ? `<ol class="nc-ds">${cau.map((q, i) => `<li class="nc-cau"><span class="nc-chu-de">${q.chuong}</span><div class="nc-de">${tex(q.h)}</div><ul style="list-style:none;padding:0;margin:8px 0">${q.p.map((x, k) => `<li>${KY[k]}. ${tex(x)}</li>`).join('')}</ul><div class="nc-da" ${hien ? '' : 'hidden'}>Đáp án: <b>${KY[q.d]}</b>. ${tex(q.g)}</div></li>`).join('')}</ol>` : '<p>Chưa chọn câu nào.</p>');
+    };
+
+    const latex = () => {
+      if (!deHienTai) return '';
+      const { maDe, lop, cau } = deHienTai;
+      const khoi = cau.map((q) => {
+        const dong = q.p.map((x, k) => `{${k === q.d ? '\\True ' : ''}${x}}`).join('\n');
+        return `\\begin{ex}\n${q.h}\n\\choice[4]\n${dong}\n\\loigiai{\n${q.g}\n}\n\\end{ex}`;
+      }).join('\n\n');
+      return `% Đề Toán ${lop}, mã đề ${maDe}, ${cau.length} câu\n${khoi}\n`;
+    };
+
+    $('#tron').addEventListener('click', tronDe);
+    $('#maDe').addEventListener('keydown', (e) => { if (e.key === 'Enter') tronDe(); });
+    $('#hienDA').addEventListener('click', () => { document.body.dataset.daHien = document.body.dataset.daHien === '1' ? '0' : '1'; veDe(); });
+    $('#xuatTex').addEventListener('click', () => {
+      if (!deHienTai) { alert('Hãy trộn đề trước.'); return; }
+      const blob = new Blob([latex()], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `de-toan${deHienTai.lop}-ma${deHienTai.maDe}.tex`; a.click();
+      URL.revokeObjectURL(a.href);
+    });
+    veMaTran();
+  </script>
+</Layout>
