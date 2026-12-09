@@ -39,6 +39,10 @@ const u = (p) => import.meta.env.BASE_URL + p;
       </div>
       <div class="chu-nho" style="margin:8px 0 0">Đề tuần hiện được ghép từ kho câu hỏi của trang. Nội dung từ sách Chân trời sáng tạo, Cánh diều, sách bài tập và đề kiểm tra thường xuyên sẽ được thêm vào kho khi có.</div>
       <div class="ex-layout">
+        <div class="ex-header">
+          <div class="ex-hd-row"><label>Họ và tên <input id="hoTen" type="text" autocomplete="off"></label><label>Lớp <input id="lopHS" type="text" autocomplete="off"></label></div>
+          <div class="ex-hd-row"><span class="ex-timer" id="dongHo">90:00</span><button class="ex-btn" id="batDau" type="button">Bắt đầu tính giờ</button><span class="chu-nho" id="tgNop"></span></div>
+        </div>
         <div id="hud" class="ex-hud"></div>
         <div id="deTuan"></div>
         <aside class="ex-side khong-in">
@@ -101,7 +105,7 @@ const u = (p) => import.meta.env.BASE_URL + p;
       const st = tl[`III${i}`];
       const cls = st === undefined ? '' : (st ? 'ex-sa-ok' : 'ex-sa-err');
       const phanHoi = st === undefined ? '' : (st ? '<span class="ex-tag ok">Đúng</span>' : `<span class="ex-tag err">Sai, đáp số: ${c.dapSo}</span>`);
-      return `<div class="ex-card" id="q-III${i}"><div class="ex-head"><span class="ex-num">Câu ${i + 1}</span><span class="ex-chu-de">${c.c} · Trả lời ngắn</span>${phanHoi}</div><div class="ex-de">${tex(c.h)}</div><div class="ex-sa"><input class="ex-input ${cls}" id="in-III${i}" type="text" inputmode="numeric" placeholder="Nhập đáp số" ${st !== undefined ? 'disabled' : ''}><button class="ex-btn" data-kt="III${i}" ${st !== undefined ? 'disabled' : ''}>Kiểm tra</button></div><div class="ex-hien"><button class="ex-sol" data-sol="III${i}">Xem lời giải</button><div class="ex-loigiai" hidden>Đáp số: <b>${c.dapSo}</b></div></div></div>`;
+      return `<div class="ex-card" id="q-III${i}"><div class="ex-head"><span class="ex-num">Câu ${i + 1}</span><span class="ex-chu-de">${c.c} · Trả lời ngắn</span>${phanHoi}</div><div class="ex-de">${tex(c.h)}</div><div class="ex-sa"><div class="ex-cells ${cls}" data-cells="III${i}"><button type="button" class="ex-cell ex-dau" data-dau="III${i}" ${st !== undefined ? 'disabled' : ''}>${dauState[`III${i}`] || '+'}</button>${[0,1,2,3].map((k) => `<input class="ex-cell" data-cell="III${i}" maxlength="1" inputmode="numeric" aria-label="Chữ số ${k + 1}" ${st !== undefined ? 'disabled' : ''}>`).join('')}</div><button class="ex-btn" data-kt="III${i}" ${st !== undefined ? 'disabled' : ''}>Kiểm tra</button></div><div class="ex-hien"><button class="ex-sol" data-sol="III${i}">Xem lời giải</button><div class="ex-loigiai" hidden>Đáp số: <b>${c.dapSo}</b></div></div></div>`;
     };
     const phan = (tieu, mota) => `<div class="ex-sec"><h2>${tieu}</h2><p>${mota}</p></div>`;
 
@@ -122,10 +126,43 @@ const u = (p) => import.meta.env.BASE_URL + p;
       if (hud) {
         const lam = I + mDa + III, dung = Id + mDung + IIId;
         hud.innerHTML = `<span class="ex-pill">Điểm đúng <b>${dung}</b></span><span class="ex-pill">Đã làm <b>${lam}</b>/22 ý</span>` +
-          (lam === 22 ? `<span class="ex-banner">Hoàn thành: ${dung}/34 ý đúng</span>` : '');
+          (lam === 22 ? `<span class="ex-banner">Hoàn thành: ${dung}/34 ý đúng · Phần I ${Id}/12 · Phần II ${mDung}/16 · Phần III ${IIId}/6</span>` : '');
       }
       navEl.innerHTML = navDot();
     };
+
+    const dauState = {};
+    const valIII = (id) => {
+      const digits = [...document.querySelectorAll(`[data-cell="${id}"]`)].map((x) => x.value).join('');
+      if (!digits) return null;
+      return Number((dauState[id] === '-' ? '-' : '') + digits);
+    };
+    $('#deTuan').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-dau]'); if (!b || b.disabled) return;
+      const id = b.dataset.dau; dauState[id] = dauState[id] === '-' ? '+' : '-'; b.textContent = dauState[id];
+    });
+    $('#deTuan').addEventListener('input', (e) => {
+      const el = e.target; if (!el.matches || !el.matches('[data-cell]')) return;
+      el.value = el.value.replace(/[^0-9]/g, '').slice(0, 1);
+      if (el.value) { const all = [...document.querySelectorAll(`[data-cell="${el.dataset.cell}"]`)]; const nx = all[all.indexOf(el) + 1]; if (nx) nx.focus(); }
+    });
+    $('#deTuan').addEventListener('keydown', (e) => {
+      const el = e.target; if (e.key === 'Enter' && el.matches && el.matches('[data-cell]')) { const kt = document.querySelector(`[data-kt="${el.dataset.cell}"]`); if (kt && !kt.disabled) kt.click(); }
+      if (e.key === 'Backspace' && el.matches && el.matches('[data-cell]') && !el.value) { const all = [...document.querySelectorAll(`[data-cell="${el.dataset.cell}"]`)]; const pv = all[all.indexOf(el) - 1]; if (pv) { pv.focus(); pv.value = ''; } }
+    });
+
+    // Đồng hồ 90 phút (không lưu trên máy chủ)
+    let conLai = 90 * 60, dongHoId = null;
+    const hienDongHo = () => {
+      const el = $('#dongHo'); if (!el) return;
+      el.textContent = `${String(Math.floor(conLai / 60)).padStart(2, '0')}:${String(conLai % 60).padStart(2, '0')}`;
+      el.classList.toggle('sap-het', conLai <= 300);
+    };
+    $('#batDau').addEventListener('click', () => {
+      if (dongHoId) return;
+      $('#batDau').disabled = true;
+      dongHoId = setInterval(() => { conLai--; hienDongHo(); if (conLai <= 0) { clearInterval(dongHoId); $('#tgNop').textContent = 'Hết giờ làm bài'; } }, 1000);
+    });
 
     // Vẽ đề tuần (22 câu) hoặc câu đúng/sai ngày (chỉ Phần II)
     const veDeTuan = () => {
@@ -175,7 +212,7 @@ const u = (p) => import.meta.env.BASE_URL + p;
       const tf = e.target.closest('.ex-tf-btn');
       if (tf && !tf.disabled) { const key = `${tf.dataset.q}_${tf.dataset.k}`; tl[key] = tf.dataset.v === 'true'; const i = +tf.dataset.q.slice(2); $(`#q-${tf.dataset.q}`).outerHTML = cardII(de.II[i], i); capNhatDiem(); return; }
       const kt = e.target.closest('.ex-btn');
-      if (kt && !kt.disabled) { const id = kt.dataset.kt; const i = +id.slice(3); const v = $(`#in-${id}`).value; if (!v.trim()) return; tl[id] = norm(v) === norm(de.III[i].dapSo); $(`#q-${id}`).outerHTML = cardIII(de.III[i], i); capNhatDiem(); return; }
+      if (kt && !kt.disabled) { const id = kt.dataset.kt; const i = +id.slice(3); const v = valIII(id); if (v === null) return; tl[id] = v === Number(de.III[i].dapSo); $(`#q-${id}`).outerHTML = cardIII(de.III[i], i); capNhatDiem(); return; }
       const sol = e.target.closest('.ex-sol');
       if (sol) { const box = sol.nextElementSibling; box.hidden = !box.hidden; sol.textContent = box.hidden ? 'Xem lời giải' : 'Ẩn lời giải'; }
     };
@@ -256,5 +293,18 @@ const u = (p) => import.meta.env.BASE_URL + p;
   .ex-banner { background: #dcfce7; color: #15803d; border-radius: 10px; padding: 4px 10px; font-weight: 700; font-size: .88rem; }
   .ex-fig { margin: 10px 0 4px; text-align: center; }
   .ex-fig svg, .ex-fig img { max-width: 100%; height: auto; }
-  @media print { .ex-hud { display: none !important; } .ex-side, .ex-sol, .ex-btn, .ex-tf-btns, .ex-sa, .nc-chon, .nc-ngay, .nc-cuoi { display: none !important; } .ex-layout { display: block; } .ex-loigiai { display: none; } }
+  .ex-header { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 18px; margin: 12px 0 0; box-shadow: 0 1px 4px rgba(15,23,42,.04); }
+  .ex-hd-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  .ex-hd-row label { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .92rem; flex: 1; min-width: 200px; }
+  .ex-hd-row input { flex: 1; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
+  .ex-timer { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #1e40af; min-width: 96px; }
+  .ex-timer.sap-het { color: #b91c1c; }
+  .ex-cells { display: inline-flex; gap: 6px; align-items: center; padding: 6px; border: 1.5px solid #cbd5e1; border-radius: 10px; background: #fff; }
+  .ex-cells.ex-sa-ok { border-color: #15803d; background: #dcfce7; }
+  .ex-cells.ex-sa-err { border-color: #b91c1c; background: #fee2e2; }
+  .ex-cell { width: 40px; height: 44px; text-align: center; font-size: 1.2rem; font-weight: 700; border: 1.5px solid #94a3b8; border-radius: 8px; background: #fff; font-family: inherit; }
+  .ex-cell:focus { outline: none; border-color: #1e40af; box-shadow: 0 0 0 2px #bfdbfe; }
+  .ex-dau { cursor: pointer; }
+  .ex-cell:disabled { opacity: .85; }
+  @media print { .ex-header { display: none !important; } .ex-hud { display: none !important; } .ex-side, .ex-sol, .ex-btn, .ex-tf-btns, .ex-sa, .nc-chon, .nc-ngay, .nc-cuoi { display: none !important; } .ex-layout { display: block; } .ex-loigiai { display: none; } }
 </style>
