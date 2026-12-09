@@ -1,14 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { MA_TRAN, MUC } from '../data/namcau.js';
 const u = (p) => import.meta.env.BASE_URL + p;
-const maTranMo = MA_TRAN.map((m) => `${m.so} ${MUC.find((x) => x.id === m.muc).ten}`).join(' · ');
 ---
-<Layout title="Mỗi ngày một đề" moTa="Mỗi ngày một đề Toán 10, 11, 12 gồm 5 câu rút từ kho theo ma trận 2 cơ bản, 2 vận dụng, 1 nâng cao. Có đáp án, in được phiếu.">
+<Layout title="Mỗi ngày một đề" moTa="Mỗi ngày một đề Toán 10, 11, 12 gồm 22 câu theo cấu trúc đề thi THPT: 12 câu trắc nghiệm, 4 câu đúng/sai, 6 câu trả lời ngắn. Có đáp án, in được đề.">
   <section class="trang-dau"><div class="khung">
     <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Mỗi ngày một đề</div>
     <h1>🗓️ Mỗi ngày một đề</h1>
-    <p>Mỗi ngày một đề 5 câu, rút từ kho theo ma trận <b>{maTranMo}</b>. Cả lớp cùng ngày sẽ có cùng một đề. Làm ra giấy, rồi bấm xem đáp án để tự chấm.</p>
+    <p>Mỗi ngày một đề 22 câu theo cấu trúc đề thi THPT: <b>Phần I</b> 12 câu trắc nghiệm, <b>Phần II</b> 4 câu đúng/sai (mỗi câu 4 mệnh đề), <b>Phần III</b> 6 câu trả lời ngắn. Cả lớp cùng ngày sẽ có cùng một đề.</p>
   </div></section>
   <div class="khung nam-cau" style="padding-top:24px">
     <div class="nc-chon khong-in">
@@ -19,7 +17,7 @@ const maTranMo = MA_TRAN.map((m) => `${m.so} ${MUC.find((x) => x.id === m.muc).t
       <div><b id="tenNgay"></b><div class="chu-nho" id="tenBo"></div></div>
       <button class="nut nut-phu khong-in" id="toi" aria-label="Ngày sau">▶</button>
     </div>
-    <ol class="nc-ds" id="ds"></ol>
+    <div id="de"></div>
     <div class="nc-cuoi khong-in">
       <button class="nut nut-phu" id="hienHet">👁 Hiện tất cả đáp án</button>
       <button class="nut nut-phu" onclick="window.print()">🖨 In đề</button>
@@ -29,8 +27,9 @@ const maTranMo = MA_TRAN.map((m) => `${m.so} ${MUC.find((x) => x.id === m.muc).t
   </div>
   <script>
     import katex from 'katex';
-    import { boDe } from '../data/namcau.js';
+    import { boDe22 } from '../data/de22.js';
     const $ = (s) => document.querySelector(s);
+    const KY = ['A', 'B', 'C', 'D'];
     const tex = (t) => t.split(/(\$[^$]+\$)/g).map((p) => /^\$[^$]+\$$/.test(p) ? katex.renderToString(p.slice(1, -1), { throwOnError: false }) : p.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('');
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const homNay = new Date(); homNay.setHours(0, 0, 0, 0);
@@ -42,20 +41,28 @@ const maTranMo = MA_TRAN.map((m) => `${m.so} ${MUC.find((x) => x.id === m.muc).t
     if (q.get('lop')) lop = +q.get('lop');
     const daXong = () => { try { return JSON.parse(localStorage.getItem('namcau:xong') || '[]'); } catch (e) { return []; } };
     const chuoi = () => { const s = new Set(daXong()); let n = 0; const d = new Date(homNay); if (!s.has(iso(d))) d.setDate(d.getDate() - 1); while (s.has(iso(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
+    const nut = (cls) => `<button class="nc-xem khong-in ${cls || ''}">Xem đáp án</button>`;
+    const dungSai = (v) => (v ? 'Đúng' : 'Sai');
+    const veDe = (de) => {
+      const I = de.I.map((c, i) => `<li class="nc-cau"><span class="nc-chu-de">${i + 1}. ${c.chuong}</span><div class="nc-de">${tex(c.h)}</div><ul style="list-style:none;padding:0;margin:8px 0">${c.p.map((x, k) => `<li>${KY[k]}. ${tex(x)}</li>`).join('')}</ul>${nut()}<div class="nc-da" hidden>Đáp án: <b>${KY[c.d]}</b>. ${tex(c.g)}</div></li>`).join('');
+      const II = de.II.map((c, i) => `<li class="nc-cau"><span class="nc-chu-de">${i + 1}. Đúng hay sai</span><div class="nc-de">${tex(c.h)}</div><ul style="list-style:none;padding:0;margin:8px 0">${c.ys.map((y, k) => `<li>${'abcd'[k]}) ${tex(y.t)}</li>`).join('')}</ul>${nut()}<div class="nc-da" hidden>${c.ys.map((y, k) => `${'abcd'[k]}) <b>${dungSai(y.dung)}</b>`).join(' · ')}</div></li>`).join('');
+      const III = de.III.map((c, i) => `<li class="nc-cau"><span class="nc-chu-de">${i + 1}. ${c.c} · ${({ cb: 'Cơ bản', vd: 'Vận dụng', nc: 'Nâng cao' })[c.muc]}</span><div class="nc-de">${tex(c.h)}</div>${nut()}<div class="nc-da" hidden>Đáp số: <b>${c.dapSo}</b></div></li>`).join('');
+      $('#de').innerHTML = `<h2 style="margin-top:24px">Phần I. Trắc nghiệm (12 câu)</h2><ol class="nc-ds">${I}</ol><h2 style="margin-top:24px">Phần II. Đúng hay sai (4 câu)</h2><ol class="nc-ds">${II}</ol><h2 style="margin-top:24px">Phần III. Trả lời ngắn (6 câu)</h2><ol class="nc-ds">${III}</ol>`;
+    };
     const ve = () => {
       document.querySelectorAll('#chonLop button').forEach((b) => b.classList.toggle('dang', +b.dataset.lop === lop));
       const k = iso(ngay);
       $('#tenNgay').textContent = ngay.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
-      $('#tenBo').textContent = `Đề Toán ${lop} · 5 câu`;
+      $('#tenBo').textContent = `Đề Toán ${lop} · 22 câu`;
       $('#toi').disabled = +ngay >= +homNay;
-      $('#ds').innerHTML = boDe(lop, k).map((c, i) => `<li class="nc-cau"><span class="nc-chu-de">${c.c} · ${c.tenMuc}</span><div class="nc-de">${tex(c.h)}</div><button class="nc-xem khong-in" data-i="${i}">Xem đáp án</button><div class="nc-da" hidden>Đáp án: ${tex('$' + c.d + '$')}</div></li>`).join('');
+      veDe(boDe22(lop, k));
       const xong = daXong().includes(k);
       $('#xong').textContent = xong ? '🎉 Đã làm xong ngày này' : '✅ Em đã làm xong hôm nay';
       $('#xong').disabled = xong || k !== iso(homNay);
       const n = chuoi(); $('#chuoi').textContent = n ? `🔥 Chuỗi ${n} ngày liên tiếp` : '';
       try { localStorage.setItem('namcau:chon', JSON.stringify({ lop })); } catch (e) {}
     };
-    $('#ds').addEventListener('click', (e) => { const b = e.target.closest('.nc-xem'); if (!b) return; const d = b.nextElementSibling; d.hidden = !d.hidden; b.textContent = d.hidden ? 'Xem đáp án' : 'Ẩn đáp án'; });
+    $('#de').addEventListener('click', (e) => { const b = e.target.closest('.nc-xem'); if (!b) return; const d = b.nextElementSibling; d.hidden = !d.hidden; b.textContent = d.hidden ? 'Xem đáp án' : 'Ẩn đáp án'; });
     $('#hienHet').addEventListener('click', () => document.querySelectorAll('.nc-da').forEach((d) => { d.hidden = false; d.previousElementSibling.textContent = 'Ẩn đáp án'; }));
     $('#chonLop').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { lop = +b.dataset.lop; ve(); } });
     $('#lui').addEventListener('click', () => { ngay.setDate(ngay.getDate() - 1); ve(); });
