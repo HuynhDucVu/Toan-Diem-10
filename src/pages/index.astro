@@ -1,0 +1,95 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Tex from '../components/Tex.astro';
+import { LOP, DE_ONLINE, GV } from '../data/chuongtrinh.js';
+const u = (p) => import.meta.env.BASE_URL + p;
+const tongDe = DE_ONLINE.reduce((s, d) => s + d.so, 0);
+const tongChuong = LOP.reduce((s, l) => s + l.chuong.length, 0);
+const tongCT = LOP.reduce((s, l) => s + l.chuong.reduce((a, c) => a + c.congThuc.length, 0), 0);
+const tinhNang = [
+  { icon: '📘', nen: '#dbeafe', ten: 'Học theo bài', mo: 'Toán 10 · 11 · 12 theo từng chương SGK Kết nối tri thức, kèm công thức trọng tâm.', href: 'hoc-theo-bai/' },
+  { icon: '📝', nen: '#fce7f3', ten: 'Đề thi online', mo: 'Làm đề trên điện thoại, nộp là có điểm, xem lời giải chi tiết từng câu.', href: 'de-thi/' },
+  { icon: '🔀', nen: '#ede9fe', ten: 'Trộn đề mỗi lượt', mo: 'Mỗi lần làm lại, thứ tự câu và phương án tự đảo — luyện như thi thật.', href: 'de-thi/' },
+  { icon: '📚', nen: '#dcfce7', ten: 'Tài liệu', mo: 'Đề in, chuyên đề, ôn thi tốt nghiệp, bồi dưỡng học sinh giỏi.', href: 'tai-lieu/' },
+  { icon: '🧮', nen: '#fef3c7', ten: 'Công cụ học Toán', mo: 'Tính nhanh tổ hợp, giải tam giác, thống kê mẫu số liệu ngay trên trang.', href: 'cong-cu/' },
+  { icon: '🧑‍🏫', nen: '#e0f2fe', ten: 'Dành cho thầy cô', mo: 'Đưa đề LaTeX lên web, bảng điểm tự động, theo dõi học sinh làm bài.', href: 'thay-co/' },
+];
+const deMoi = DE_ONLINE.slice(0, 3);
+---
+<Layout>
+  <section class="hero">
+    <div class="khung hero-luoi">
+      <div>
+        <span class="nhan">✨ Học liệu số Toán THPT · miễn phí cho học sinh</span>
+        <h1>Học Toán 10 · 11 · 12<br /><span class="to">rõ ràng, chủ động, có điểm ngay</span></h1>
+        <p class="dan">Công thức trọng tâm từng chương, đề thi làm online chấm điểm tức thì và tài liệu ôn tập — bám sát SGK Kết nối tri thức, mở tốt trên điện thoại.</p>
+        <button class="o-tim" data-mo-tim type="button"><span>🔍 Tìm bài, công thức, đề thi…</span><kbd>Ctrl K</kbd></button>
+        <div class="lop-nhanh">
+          {LOP.map((l) => <a href={u(`hoc-theo-bai/${l.slug}/`)} style={`border-color:${l.mau}33`}>📘 Toán {l.so}</a>)}
+          <a href={u('de-thi/')} class="nut-chinh nut" style="padding:10px 16px">📝 Vào làm đề</a>
+        </div>
+      </div>
+      <div style="position:relative">
+        <div class="bang-den" aria-hidden="true">
+          <div class="ct"><Tex f="y = ax^2 + bx + c" /></div>
+          <div class="ct"><Tex f="\displaystyle\int\limits_0^1 2x\,dx = 1" /></div>
+          <div class="ct"><Tex f="P(A\mid B)=\dfrac{P(AB)}{P(B)}" /></div>
+          <div class="ct"><Tex f="a^2 = b^2 + c^2 - 2bc\cos A" /></div>
+          <div class="phan"></div>
+        </div>
+        <div class="the-noi">🎯 Nộp bài là có điểm!</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="khung">
+    <div class="so-lieu">
+      <div><b>{tongDe}</b><span>đề làm online có lời giải</span></div>
+      <div><b>{tongChuong}</b><span>chương theo SGK 10 · 11 · 12</span></div>
+      <div><b>{tongCT}</b><span>công thức trọng tâm</span></div>
+      <div><b>0đ</b><span>miễn phí cho học sinh</span></div>
+    </div>
+
+    <section class="muc hien-dan">
+      <div class="muc-dau"><div><span class="nhan">🚀 Tính năng</span><h2>Mọi thứ để học và ôn Toán ở một chỗ</h2><p>Chọn việc cần làm hôm nay.</p></div></div>
+      <div class="luoi">
+        {tinhNang.map((t) => (
+          <a class="the" href={u(t.href)}>
+            <div class="bieu-tuong" style={`background:${t.nen}`}>{t.icon}</div>
+            <h3>{t.ten}</h3><p>{t.mo}</p><span class="di">Vào xem →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="muc hien-dan">
+      <div class="muc-dau"><div><span class="nhan">🔥 Mới cập nhật</span><h2>Đề thi đang mở</h2><p>Làm trên web, nộp bài là có điểm và lời giải.</p></div><a class="nut nut-phu" href={u('de-thi/')}>Xem tất cả đề →</a></div>
+      <div class="bang-de">
+        {deMoi.map((d) => (
+          <a class="the" href={d.url}>
+            {d.moi && <span class="nhan moi goc">MỚI</span>}
+            <h3>{d.ten}</h3><p>{d.moTa}</p>
+            <div class="thong-so"><span class="nhan">Lớp {d.lop}</span><span class="nhan">{d.so} đề</span><span class="nhan">⏱ {d.phut} phút</span><span class="nhan">{d.kieu}</span></div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="muc hien-dan">
+      <div class="muc-dau"><div><span class="nhan">🗺️ Cách học</span><h2>Học theo bài — 3 bước</h2></div></div>
+      <div class="buoc">
+        <div><h3>Chọn lớp và chương</h3><p>Vào Học theo bài, chọn Toán 10, 11 hoặc 12 rồi mở chương đang học.</p></div>
+        <div><h3>Nắm công thức trọng tâm</h3><p>Đọc phần tóm tắt, ghi nhớ các công thức hay dùng của chương.</p></div>
+        <div><h3>Làm đề, xem lời giải</h3><p>Làm đề online, nộp bài để có điểm ngay; xem lại câu sai và lời giải chi tiết.</p></div>
+      </div>
+    </section>
+
+    <section class="dai-mau hien-dan">
+      <div><h2>🧑‍🏫 Thầy cô muốn đưa đề lên web?</h2><p>Soạn đề bằng LaTeX như bình thường — công cụ tự dựng trang làm bài, chấm điểm, gửi bảng điểm về Google Sheets và Gmail.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+        <a class="nut nut-phu" href={u('thay-co/')}>Tìm hiểu →</a>
+        <a class="nut nut-phu" href={`https://zalo.me/${GV.zalo}`} target="_blank" rel="noopener">Zalo {GV.zalo}</a>
+      </div>
+    </section>
+  </div>
+</Layout>

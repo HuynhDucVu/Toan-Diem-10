@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro';
+const u = (p) => import.meta.env.BASE_URL + p;
+---
+<Layout title="Không tìm thấy trang">
+  <section class="trang-dau"><div class="khung" style="text-align:center;padding:40px 0">
+    <h1 style="font-size:4rem;margin:0">404</h1><p style="margin:10px auto 20px">Trang này không có hoặc đã được chuyển.</p>
+    <a class="nut nut-chinh" href={u('')}>Về trang chủ</a>
+  </div></section>
+</Layout>

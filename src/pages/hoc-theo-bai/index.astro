@@ -1,0 +1,24 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { LOP } from '../../data/chuongtrinh.js';
+const u = (p) => import.meta.env.BASE_URL + p;
+---
+<Layout title="Học theo bài" moTa="Toán 10, 11, 12 theo từng chương SGK Kết nối tri thức, kèm công thức trọng tâm.">
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Học theo bài</div>
+    <h1>📘 Học theo bài</h1>
+    <p>Chọn lớp để xem các chương theo SGK Kết nối tri thức với cuộc sống, công thức trọng tâm và đề luyện tương ứng.</p>
+  </div></section>
+  <div class="khung muc" style="padding-top:28px">
+    <div class="luoi">
+      {LOP.map((l) => (
+        <a class="the" href={u(`hoc-theo-bai/${l.slug}/`)}>
+          <div class="bieu-tuong" style={`background:${l.nen};color:${l.mau};font-weight:800`}>{l.so}</div>
+          <h3>Toán {l.so}</h3><p>{l.gioiThieu}</p>
+          <div class="thong-so"><span class="nhan">{l.chuong.length} chương</span><span class="nhan">{l.chuong.reduce((a, c) => a + c.congThuc.length, 0)} công thức</span></div>
+          <span class="di">Vào học →</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</Layout>

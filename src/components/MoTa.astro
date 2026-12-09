@@ -1,0 +1,7 @@
+---
+// Đoạn chữ có công thức $...$ bên trong
+import katex from 'katex';
+const { t } = Astro.props;
+const html = String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\$([^$]+)\$/g, (_, f) => katex.renderToString(f, { throwOnError: false }));
+---
+<span set:html={html} />

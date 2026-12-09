@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { LOP, GV } from '../data/chuongtrinh.js';
+const u = (p) => import.meta.env.BASE_URL + p;
+const nhom = [
+  { icon: '🖨️', nen: '#dbeafe', ten: 'Đề kiểm tra bản in', mo: 'Đề giữa kì, cuối kì theo cấu trúc mới, có đáp án và lời giải (PDF).' },
+  { icon: '🎓', nen: '#fce7f3', ten: 'Ôn thi tốt nghiệp THPT', mo: 'Đề thi thử các Sở, trường chuyên; chuyên đề trọng tâm lớp 12.' },
+  { icon: '🏆', nen: '#fef3c7', ten: 'Bồi dưỡng học sinh giỏi', mo: 'Chuyên đề hình học không gian, tích phân, xác suất — mức vận dụng cao.' },
+  { icon: '🌏', nen: '#dcfce7', ten: 'Toán ứng dụng thực tế', mo: 'Tối ưu bằng đạo hàm, vectơ – toạ độ, tích phân, xác suất có điều kiện, thống kê.' },
+];
+---
+<Layout title="Tài liệu" moTa="Tài liệu Toán THPT: đề kiểm tra, ôn thi tốt nghiệp, bồi dưỡng học sinh giỏi, toán thực tế.">
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Tài liệu</div>
+    <h1>📚 Tài liệu</h1>
+    <p>Kho tài liệu đang được cập nhật dần. Mỗi tài liệu có bản xem trực tuyến và bản PDF để in.</p>
+  </div></section>
+  <div class="khung" style="padding-top:28px">
+    <div class="luoi">
+      {nhom.map((n) => (
+        <div class="the"><div class="bieu-tuong" style={`background:${n.nen}`}>{n.icon}</div><h3>{n.ten}</h3><p>{n.mo}</p><span class="nhan" style="margin-top:14px;align-self:flex-start">Đang cập nhật</span></div>
+      ))}
+    </div>
+    <section class="muc">
+      <div class="muc-dau"><div><h2>Theo lớp</h2><p>Công thức trọng tâm từng chương đã có trong mục Học theo bài.</p></div></div>
+      <div class="luoi">
+        {LOP.map((l) => (<a class="the" href={u(`hoc-theo-bai/${l.slug}/`)}><div class="bieu-tuong" style={`background:${l.nen};color:${l.mau};font-weight:800`}>{l.so}</div><h3>Toán {l.so}</h3><p>{l.chuong.length} chương · công thức trọng tâm</p><span class="di">Mở →</span></a>))}
+      </div>
+    </section>
+    <p class="chu-nho" style="margin-top:28px">Cần tài liệu nào trước? Nhắn thầy qua <a href={`https://zalo.me/${GV.zalo}`} target="_blank" rel="noopener">Zalo {GV.zalo}</a>.</p>
+  </div>
+</Layout>

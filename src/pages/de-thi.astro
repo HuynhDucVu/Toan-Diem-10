@@ -1,0 +1,49 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { DE_ONLINE } from '../data/chuongtrinh.js';
+const u = (p) => import.meta.env.BASE_URL + p;
+const kieu = [...new Set(DE_ONLINE.map((d) => d.kieu))];
+---
+<Layout title="Đề thi online" moTa="Đề kiểm tra, ôn thi tốt nghiệp THPT môn Toán làm online, chấm điểm ngay, có lời giải chi tiết.">
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Đề thi online</div>
+    <h1>📝 Đề thi online</h1>
+    <p>Làm trên điện thoại hoặc máy tính. Nhập họ tên, lớp, email rồi bắt đầu; nộp bài là có điểm, xem lại câu sai và lời giải chi tiết. Điểm được gửi về bảng điểm của giáo viên.</p>
+    <div class="loc" id="loc">
+      <button class="dang" data-lop="">Tất cả</button>
+      <button data-lop="10">Lớp 10</button><button data-lop="11">Lớp 11</button><button data-lop="12">Lớp 12</button>
+      {kieu.map((k) => <button data-kieu={k}>{k}</button>)}
+    </div>
+  </div></section>
+  <div class="khung" style="padding-top:28px">
+    <div class="bang-de" id="dsDe">
+      {DE_ONLINE.map((d) => (
+        <a class="the" href={d.url} data-lop={d.lop} data-kieu={d.kieu}>
+          {d.moi && <span class="nhan moi goc">MỚI</span>}
+          <h3>{d.ten}</h3><p>{d.moTa}</p>
+          <div class="thong-so"><span class="nhan">Lớp {d.lop}</span><span class="nhan">{d.so} đề</span><span class="nhan">⏱ {d.phut} phút</span><span class="nhan">{d.kieu}</span></div>
+          <span class="di">Vào làm đề →</span>
+        </a>
+      ))}
+    </div>
+    <section class="muc">
+      <div class="muc-dau"><div><h2>Cấu trúc đề theo định dạng mới</h2><p>Áp dụng cho đề kiểm tra và đề thi tốt nghiệp THPT môn Toán.</p></div></div>
+      <div class="buoc">
+        <div><h3>Phần I · Trắc nghiệm</h3><p>Câu hỏi nhiều lựa chọn: mỗi câu 4 phương án, chọn 1 phương án đúng.</p></div>
+        <div><h3>Phần II · Đúng/Sai</h3><p>Mỗi câu có 4 ý a), b), c), d); chọn Đúng hoặc Sai cho từng ý, điểm tăng theo số ý đúng.</p></div>
+        <div><h3>Phần III · Trả lời ngắn</h3><p>Điền đáp số vào 4 ô, mỗi ô 1 kí tự: chữ số, dấu trừ hoặc dấu phẩy.</p></div>
+      </div>
+    </section>
+  </div>
+  <script is:inline>
+    const loc = document.getElementById('loc');
+    loc.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      loc.querySelectorAll('button').forEach((x) => x.classList.toggle('dang', x === b));
+      document.querySelectorAll('#dsDe .the').forEach((t) => {
+        const ok = (b.dataset.lop === undefined || b.dataset.lop === '' || t.dataset.lop === b.dataset.lop) && (!b.dataset.kieu || t.dataset.kieu === b.dataset.kieu);
+        t.style.display = ok ? '' : 'none';
+      });
+    });
+  </script>
+</Layout>

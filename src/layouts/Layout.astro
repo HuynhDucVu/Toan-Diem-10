@@ -1,0 +1,110 @@
+---
+import { GV } from '../data/chuongtrinh.js';
+import '../styles/global.css';
+const { title = GV.web, moTa = 'Học liệu Toán 10 · 11 · 12 miễn phí: công thức trọng tâm, đề thi làm online có điểm ngay, tài liệu cho thầy cô.', hienTim = true } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const u = (p) => base + p.replace(/^\//, '');
+const path = Astro.url.pathname.replace(base, '/');
+const menu = [
+  { href: '', ten: 'Trang chủ', icon: '🏠' },
+  { href: 'hoc-theo-bai/', ten: 'Học theo bài', icon: '📘' },
+  { href: 'de-thi/', ten: 'Đề thi online', icon: '📝' },
+  { href: 'tai-lieu/', ten: 'Tài liệu', icon: '📚' },
+  { href: 'cong-cu/', ten: 'Công cụ', icon: '🧮' },
+  { href: 'thay-co/', ten: 'Thầy cô', icon: '🧑‍🏫' },
+];
+const dangO = (h) => (h === '' ? path === '/' : path.startsWith('/' + h));
+---
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title === GV.web ? `${GV.web} — Học liệu Toán 10 · 11 · 12` : `${title} · ${GV.web}`}</title>
+  <meta name="description" content={moTa} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={moTa} />
+  <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script is:inline>
+    try { const t = localStorage.getItem('giaodien'); if (t === 'toi' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('toi'); } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="bo-qua" href="#noi-dung">Bỏ qua tới nội dung</a>
+  <div class="thong-bao">🎉 Mới: Thi thử tốt nghiệp THPT 2027 – 76 đề làm online, có bản trộn đề. <a href={u('de-thi/')}>Vào làm ngay →</a></div>
+  <header class="dau">
+    <div class="khung dau-trong">
+      <a class="logo" href={u('')} aria-label="Trang chủ">
+        <span class="logo-hinh" aria-hidden="true">∑</span>
+        <span class="logo-chu"><b>{GV.web}</b><small>Toán 10 · 11 · 12 — Kết nối tri thức</small></span>
+      </a>
+      <nav class="menu" id="menu" aria-label="Menu chính">
+        {menu.map((m) => (
+          <a href={u(m.href)} class={dangO(m.href) ? 'dang' : ''} aria-current={dangO(m.href) ? 'page' : undefined}><span aria-hidden="true">{m.icon}</span>{m.ten}</a>
+        ))}
+      </nav>
+      <div class="dau-nut">
+        {hienTim && <button class="nut-tron" id="moTim" aria-label="Tìm kiếm" title="Tìm kiếm (Ctrl K)">🔍</button>}
+        <button class="nut-tron" id="doiNen" aria-label="Đổi giao diện sáng/tối" title="Sáng / tối">🌓</button>
+        <button class="nut-tron nut-menu" id="moMenu" aria-label="Mở menu" aria-expanded="false" aria-controls="menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="noi-dung"><slot /></main>
+
+  <footer class="chan">
+    <div class="khung chan-luoi">
+      <div>
+        <div class="logo"><span class="logo-hinh" aria-hidden="true">∑</span><span class="logo-chu"><b>{GV.web}</b><small>Học liệu số Toán THPT miễn phí</small></span></div>
+        <p class="mo">Biên soạn và vận hành: Giáo viên {GV.ten}. Mọi tài liệu và đề thi trên trang đều miễn phí cho học sinh.</p>
+      </div>
+      <div><h4>Học</h4><a href={u('hoc-theo-bai/lop-10/')}>Toán 10</a><a href={u('hoc-theo-bai/lop-11/')}>Toán 11</a><a href={u('hoc-theo-bai/lop-12/')}>Toán 12</a></div>
+      <div><h4>Luyện</h4><a href={u('de-thi/')}>Đề thi online</a><a href={u('cong-cu/')}>Công cụ</a><a href={u('tai-lieu/')}>Tài liệu</a></div>
+      <div><h4>Liên hệ</h4><a href={`https://zalo.me/${GV.zalo}`} target="_blank" rel="noopener">Zalo {GV.zalo}</a><a href={u('thay-co/')}>Dành cho thầy cô</a></div>
+    </div>
+    <div class="khung chan-cuoi">© {new Date().getFullYear()} {GV.web} · Giáo viên {GV.ten}</div>
+  </footer>
+
+  <a class="zalo" href={`https://zalo.me/${GV.zalo}`} target="_blank" rel="noopener" aria-label="Liên hệ Zalo"><span>Zalo</span> Hỏi thầy</a>
+
+  {hienTim && (
+    <dialog id="hopTim" class="hop-tim" aria-label="Tìm kiếm">
+      <div class="hop-tim-dau"><b>Tìm trong {GV.web}</b><button class="nut-tron" id="dongTim" aria-label="Đóng">✕</button></div>
+      <div id="timKiem"></div>
+    </dialog>
+  )}
+
+  <script is:inline define:vars={{ base }}>
+    const $ = (id) => document.getElementById(id);
+    $('doiNen').onclick = () => { const t = document.documentElement.classList.toggle('toi'); try { localStorage.setItem('giaodien', t ? 'toi' : 'sang'); } catch (e) {} };
+    $('moMenu').onclick = () => { const m = $('menu'), o = m.classList.toggle('mo'); $('moMenu').setAttribute('aria-expanded', o); };
+    const hop = $('hopTim');
+    if (hop) {
+      let daNap = false;
+      const mo = async () => {
+        hop.showModal();
+        if (!daNap) {
+          daNap = true;
+          const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = base + 'pagefind/pagefind-ui.css'; document.head.appendChild(css);
+          const s = document.createElement('script'); s.src = base + 'pagefind/pagefind-ui.js';
+          s.onload = () => { new PagefindUI({ element: '#timKiem', showSubResults: true, translations: { placeholder: 'Gõ từ khoá: tích phân, xác suất, đề thi…', zero_results: 'Không tìm thấy “[SEARCH_TERM]”', many_results: '[COUNT] kết quả cho “[SEARCH_TERM]”', one_result: '1 kết quả cho “[SEARCH_TERM]”', load_more: 'Xem thêm' } }); setTimeout(() => hop.querySelector('input')?.focus(), 50); };
+          s.onerror = () => { $('timKiem').innerHTML = '<p>Ô tìm kiếm chỉ chạy trên trang đã đưa lên web.</p>'; };
+          document.body.appendChild(s);
+        } else setTimeout(() => hop.querySelector('input')?.focus(), 50);
+      };
+      $('moTim').onclick = mo;
+      document.querySelectorAll('[data-mo-tim]').forEach((b) => (b.onclick = mo));
+      $('dongTim').onclick = () => hop.close();
+      hop.addEventListener('click', (e) => { if (e.target === hop) hop.close(); });
+      addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); mo(); } });
+    }
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('hien'); io.unobserve(e.target); } }), { threshold: 0.12 });
+    document.querySelectorAll('.hien-dan').forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>

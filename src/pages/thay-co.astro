@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { GV } from '../data/chuongtrinh.js';
+const u = (p) => import.meta.env.BASE_URL + p;
+const cn = [
+  { icon: '⚙️', ten: 'Từ LaTeX lên web', mo: 'Đề soạn theo khung ex (trắc nghiệm, đúng/sai, trả lời ngắn, tự luận) tự chuyển thành trang làm bài, hình TikZ thành ảnh nét.' },
+  { icon: '🔐', ten: 'Đăng nhập học sinh', mo: 'Bắt buộc họ tên, lớp, email trước khi làm; khoá thông tin trong lúc làm bài.' },
+  { icon: '📊', ten: 'Bảng điểm tự động', mo: 'Mỗi đợt một file Google Sheets riêng: điểm từng phần, số lần làm, phân tích từng câu, phổ điểm.' },
+  { icon: '📡', ten: 'Theo dõi trực tiếp', mo: 'Biết bao nhiêu em đang làm, còn bao nhiêu phút, ai cần trợ giúp.' },
+  { icon: '🔀', ten: 'Ba chế độ đề', mo: 'Bản cứng (giống bản in), trộn câu – phương án mỗi lượt, hoặc đề ngẫu nhiên từ ngân hàng.' },
+  { icon: '✉️', ten: 'Gửi điểm qua email', mo: 'Học sinh nhận bảng điểm cá nhân; giáo viên nhận thông báo bài nộp.' },
+];
+---
+<Layout title="Dành cho thầy cô" moTa="Công cụ đưa đề LaTeX lên web làm bài online, bảng điểm Google Sheets tự động.">
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Dành cho thầy cô</div>
+    <h1>🧑‍🏫 Dành cho thầy cô</h1>
+    <p>Bộ công cụ DE-ONLINE: thả thư mục đề LaTeX vào, chạy một lệnh là có trang làm bài, bảng điểm và thống kê.</p>
+  </div></section>
+  <div class="khung" style="padding-top:28px">
+    <div class="luoi">{cn.map((c) => (<div class="the"><div class="bieu-tuong" style="background:#ede9fe">{c.icon}</div><h3>{c.ten}</h3><p>{c.mo}</p></div>))}</div>
+    <section class="dai-mau">
+      <div><h2>Muốn dùng cho trường, tổ chuyên môn?</h2><p>Liên hệ để được hướng dẫn cài đặt và chia sẻ bộ công cụ.</p></div>
+      <div style="display:flex;justify-content:flex-end"><a class="nut nut-phu" href={`https://zalo.me/${GV.zalo}`} target="_blank" rel="noopener">Zalo {GV.zalo} · {GV.ten}</a></div>
+    </section>
+  </div>
+</Layout>

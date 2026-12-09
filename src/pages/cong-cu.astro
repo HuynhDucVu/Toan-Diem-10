@@ -1,0 +1,108 @@
+---
+import Layout from '../layouts/Layout.astro';
+const u = (p) => import.meta.env.BASE_URL + p;
+---
+<Layout title="Công cụ học Toán" moTa="Tính tổ hợp, chỉnh hợp; giải tam giác; thống kê mẫu số liệu; phương trình bậc hai — ngay trên trình duyệt.">
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Công cụ</div>
+    <h1>🧮 Công cụ học Toán</h1>
+    <p>Nhập số liệu, bấm Tính — dùng để kiểm tra lại kết quả tự làm. Kết quả làm tròn đến 4 chữ số thập phân.</p>
+  </div></section>
+  <div class="khung" style="padding-top:28px">
+    <div class="luoi cong-cu" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">
+
+      <div class="the">
+        <div class="bieu-tuong" style="background:#ede9fe">🔢</div>
+        <h3>Hoán vị · Chỉnh hợp · Tổ hợp</h3>
+        <p>Toán 10 – Chương VIII. Với 0 ≤ k ≤ n.</p>
+        <div class="o-nhap"><label>n <input id="thN" type="number" min="0" max="200" value="10"></label><label>k <input id="thK" type="number" min="0" max="200" value="3"></label></div>
+        <button class="nut nut-chinh" id="thTinh">Tính</button>
+        <div class="kq" id="thKq"></div>
+      </div>
+
+      <div class="the">
+        <div class="bieu-tuong" style="background:#dbeafe">📐</div>
+        <h3>Giải tam giác biết ba cạnh</h3>
+        <p>Toán 10 – Chương III: góc, diện tích, bán kính đường tròn ngoại tiếp, nội tiếp.</p>
+        <div class="o-nhap"><label>a <input id="tgA" type="number" step="any" value="5"></label><label>b <input id="tgB" type="number" step="any" value="6"></label><label>c <input id="tgC" type="number" step="any" value="7"></label></div>
+        <button class="nut nut-chinh" id="tgTinh">Tính</button>
+        <div class="kq" id="tgKq"></div>
+      </div>
+
+      <div class="the">
+        <div class="bieu-tuong" style="background:#dcfce7">📊</div>
+        <h3>Thống kê mẫu số liệu</h3>
+        <p>Toán 10 – Chương V (không ghép nhóm). Nhập các số, cách nhau bởi dấu cách hoặc dấu chấm phẩy.</p>
+        <textarea id="tkDl" rows="3">7 8 6 9 7 5 8 10 7 6</textarea>
+        <button class="nut nut-chinh" id="tkTinh">Tính</button>
+        <div class="kq" id="tkKq"></div>
+      </div>
+
+      <div class="the">
+        <div class="bieu-tuong" style="background:#fce7f3">📈</div>
+        <h3>Phương trình bậc hai</h3>
+        <p>ax² + bx + c = 0 (a ≠ 0): biệt thức, nghiệm và đỉnh parabol.</p>
+        <div class="o-nhap"><label>a <input id="pa" type="number" step="any" value="1"></label><label>b <input id="pb" type="number" step="any" value="-5"></label><label>c <input id="pc" type="number" step="any" value="6"></label></div>
+        <button class="nut nut-chinh" id="ptTinh">Tính</button>
+        <div class="kq" id="ptKq"></div>
+      </div>
+    </div>
+  </div>
+  <style>
+    .cong-cu .the p { flex: 0; margin-bottom: 12px; }
+    .o-nhap { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .o-nhap label { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    .cong-cu input, .cong-cu textarea { font: inherit; width: 90px; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--vien); background: var(--mat2); color: var(--chu); }
+    .cong-cu textarea { width: 100%; margin-bottom: 12px; resize: vertical; }
+    .cong-cu .nut { align-self: flex-start; padding: 9px 18px; }
+    .kq { margin-top: 14px; background: var(--mat2); border-radius: 12px; padding: 12px 14px; font-size: .95rem; display: none; }
+    .kq.co { display: block; } .kq b { color: var(--chinh); } .kq .loi { color: #dc2626; }
+    .kq table { border-collapse: collapse; width: 100%; } .kq td { padding: 3px 0; } .kq td:last-child { text-align: right; font-weight: 700; }
+  </style>
+  <script is:inline>
+    const $ = (id) => document.getElementById(id);
+    const so = (x) => { const r = Math.round(x * 1e4) / 1e4; return (Object.is(r, -0) ? 0 : r).toLocaleString('vi-VN', { maximumFractionDigits: 4 }); };
+    const bang = (rows) => '<table>' + rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('') + '</table>';
+    const hien = (el, html) => { el.innerHTML = html; el.classList.add('co'); };
+
+    const gt = (n) => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+    const dep = (b) => { const s = b.toString(); return s.length > 40 ? s.slice(0, 12) + '…' + s.slice(-6) + ` (${s.length} chữ số)` : s.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+    $('thTinh').onclick = () => {
+      const n = parseInt($('thN').value), k = parseInt($('thK').value);
+      if (!(n >= 0 && k >= 0 && k <= n && n <= 200)) return hien($('thKq'), '<span class="loi">Cần 0 ≤ k ≤ n ≤ 200, n và k là số nguyên.</span>');
+      const A = gt(n) / gt(n - k), C = A / gt(k);
+      hien($('thKq'), bang([[`n! = ${n}!`, dep(gt(n))], [`Chỉnh hợp A(${n}, ${k})`, dep(A)], [`Tổ hợp C(${n}, ${k})`, dep(C)]]));
+    };
+
+    $('tgTinh').onclick = () => {
+      const a = +$('tgA').value, b = +$('tgB').value, c = +$('tgC').value;
+      if (!(a > 0 && b > 0 && c > 0) || a + b <= c || a + c <= b || b + c <= a) return hien($('tgKq'), '<span class="loi">Ba số này không là độ dài ba cạnh của một tam giác (cần a + b > c, a + c > b, b + c > a).</span>');
+      const goc = (x, y, z) => Math.acos((y * y + z * z - x * x) / (2 * y * z)) * 180 / Math.PI;
+      const p = (a + b + c) / 2, S = Math.sqrt(p * (p - a) * (p - b) * (p - c));
+      hien($('tgKq'), bang([['Góc A', so(goc(a, b, c)) + '°'], ['Góc B', so(goc(b, a, c)) + '°'], ['Góc C', so(goc(c, a, b)) + '°'], ['Diện tích S (Heron)', so(S)], ['Bán kính ngoại tiếp R = abc/(4S)', so(a * b * c / (4 * S))], ['Bán kính nội tiếp r = S/p', so(S / p)]]));
+    };
+
+    const trungVi = (x) => { const n = x.length, m = Math.floor(n / 2); return n % 2 ? x[m] : (x[m - 1] + x[m]) / 2; };
+    $('tkTinh').onclick = () => {
+      const x = $('tkDl').value.split(/[\s;]+/).map((s) => s.replace(',', '.')).filter(Boolean).map(Number);
+      if (x.length < 2 || x.some((v) => !isFinite(v))) return hien($('tkKq'), '<span class="loi">Nhập ít nhất 2 số, cách nhau bởi dấu cách hoặc dấu chấm phẩy (dùng dấu phẩy cho số thập phân).</span>');
+      const s = [...x].sort((p, q) => p - q), n = s.length, tb = s.reduce((t, v) => t + v, 0) / n;
+      const h = Math.floor(n / 2), Q1 = trungVi(s.slice(0, h)), Q3 = trungVi(s.slice(n % 2 ? h + 1 : h));
+      const ps = s.reduce((t, v) => t + (v - tb) ** 2, 0) / n;
+      const dem = {}; s.forEach((v) => (dem[v] = (dem[v] || 0) + 1)); const mx = Math.max(...Object.values(dem));
+      const mot = mx === 1 ? 'không có (mọi giá trị xuất hiện 1 lần)' : Object.keys(dem).filter((k) => dem[k] === mx).map((v) => so(+v)).join('; ');
+      hien($('tkKq'), bang([['Cỡ mẫu n', n], ['Sắp xếp', s.map(so).join('; ')], ['Số trung bình', so(tb)], ['Trung vị Q₂', so(trungVi(s))], ['Tứ phân vị Q₁ ; Q₃', so(Q1) + ' ; ' + so(Q3)], ['Mốt', mot], ['Khoảng biến thiên R', so(s[n - 1] - s[0])], ['Khoảng tứ phân vị ΔQ', so(Q3 - Q1)], ['Phương sai s²', so(ps)], ['Độ lệch chuẩn s', so(Math.sqrt(ps))]]));
+    };
+
+    $('ptTinh').onclick = () => {
+      const a = +$('pa').value, b = +$('pb').value, c = +$('pc').value;
+      if (!a) return hien($('ptKq'), '<span class="loi">Hệ số a phải khác 0.</span>');
+      const D = b * b - 4 * a * c, rows = [['Biệt thức Δ = b² − 4ac', so(D)]];
+      if (D > 0) rows.push(['Hai nghiệm phân biệt', 'x₁ = ' + so((-b - Math.sqrt(D)) / (2 * a)) + ' ; x₂ = ' + so((-b + Math.sqrt(D)) / (2 * a))]);
+      else if (D === 0) rows.push(['Nghiệm kép', 'x = ' + so(-b / (2 * a))]);
+      else rows.push(['Nghiệm thực', 'vô nghiệm (Δ < 0)']);
+      rows.push(['Đỉnh parabol I', '(' + so(-b / (2 * a)) + ' ; ' + so(-D / (4 * a)) + ')']);
+      hien($('ptKq'), bang(rows));
+    };
+  </script>
+</Layout>

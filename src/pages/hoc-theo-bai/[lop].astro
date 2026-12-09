@@ -1,0 +1,46 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Tex from '../../components/Tex.astro';
+import MoTa from '../../components/MoTa.astro';
+import { LOP, DE_ONLINE } from '../../data/chuongtrinh.js';
+export function getStaticPaths() { return LOP.map((l) => ({ params: { lop: l.slug }, props: { l } })); }
+const { l } = Astro.props;
+const u = (p) => import.meta.env.BASE_URL + p;
+const de = DE_ONLINE.filter((d) => d.lop === l.so);
+---
+<Layout title={`Toán ${l.so}`} moTa={`Toán ${l.so} – Kết nối tri thức: ${l.gioiThieu}`}>
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / <a href={u('hoc-theo-bai/')}>Học theo bài</a> / Toán {l.so}</div>
+    <h1><span style={`color:${l.mau}`}>Toán {l.so}</span> · Kết nối tri thức</h1>
+    <p>{l.gioiThieu}</p>
+    <div class="loc">{LOP.map((x) => <a class="nut nut-phu" style={x.so === l.so ? `border-color:${x.mau};color:${x.mau}!important` : ''} href={u(`hoc-theo-bai/${x.slug}/`)}>Toán {x.so}</a>)}</div>
+  </div></section>
+  <div class="khung" style="padding-top:28px">
+    {l.chuong.map((c, i) => (
+      <details class="chuong" open={i === 0} id={`chuong-${c.so}`}>
+        <summary>
+          <span class="so-chuong" style={`background:${l.nen};color:${l.mau}`}>{c.so}</span>
+          <div><h3>Chương {c.so}. {c.ten}</h3><p><MoTa t={c.moTa} /></p></div>
+        </summary>
+        <div class="than">
+          <p class="chu-nho" style="margin:0 0 10px;font-weight:700">Công thức trọng tâm</p>
+          <div class="cong-thuc">
+            {c.congThuc.map(([ten, f]) => <div><small>{ten}</small><Tex f={f} block /></div>)}
+          </div>
+          <div class="lien-ket-chuong">
+            {de.length > 0 && <a class="nhan" href={u('de-thi/')}>📝 Đề luyện Toán {l.so}</a>}
+            <a class="nhan" href={u('tai-lieu/')}>📚 Tài liệu chương</a>
+          </div>
+        </div>
+      </details>
+    ))}
+    {de.length > 0 && (
+      <section class="muc" style="padding-top:30px">
+        <div class="muc-dau"><div><h2>📝 Đề luyện Toán {l.so}</h2><p>Làm online, nộp bài là có điểm.</p></div></div>
+        <div class="bang-de">
+          {de.map((d) => (<a class="the" href={d.url}><h3>{d.ten}</h3><p>{d.moTa}</p><div class="thong-so"><span class="nhan">{d.so} đề</span><span class="nhan">⏱ {d.phut} phút</span><span class="nhan">{d.kieu}</span></div></a>))}
+        </div>
+      </section>
+    )}
+  </div>
+</Layout>
