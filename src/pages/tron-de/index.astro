@@ -25,6 +25,8 @@ const u = (p) => import.meta.env.BASE_URL + p;
       <button class="nut nut-phu" id="hienDA">👁 Hiện đáp án</button>
       <button class="nut nut-phu" onclick="window.print()">🖨 In đề</button>
       <button class="nut nut-phu" id="xuatTex">⬇️ Tải LaTeX (.tex)</button>
+      <button class="nut nut-phu" id="phieuBtn" type="button">🧾 In phiếu trả lời</button>
+      <button class="nut nut-phu" id="trinhChieu" type="button">🎞 Trình chiếu câu hỏi</button>
     </div>
     <div class="nc-tay" style="margin-top:18px">
       <h3>Chọn câu tay (tùy chọn)</h3>
@@ -36,6 +38,33 @@ const u = (p) => import.meta.env.BASE_URL + p;
     </div>
     <div id="kq"></div>
   </div>
+  <style is:global>
+    #phieu-wrap { display: none; }
+    @media print {
+      body.in-phieu > *:not(#phieu-wrap) { display: none !important; }
+      body.in-phieu #phieu-wrap { display: block !important; padding: 12mm; color: #000; }
+    }
+    .ph-tieu { text-align: center; font-weight: 800; font-size: 16pt; margin-bottom: 6mm; }
+    .ph-thong { margin-bottom: 6mm; font-size: 11pt; }
+    .ph-bang { border-collapse: collapse; width: 100%; font-size: 11pt; }
+    .ph-bang th, .ph-bang td { border: 1px solid #000; padding: 3px 8px; text-align: center; }
+    .ph-so { font-weight: 700; width: 48px; }
+    .ph-o { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #000; border-radius: 50%; }
+    .sl-overlay { position: fixed; inset: 0; z-index: 1000; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; padding: 20px 28px; }
+    .sl-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .sl-dong { background: transparent; color: #cbd5e1; border: 1px solid #475569; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+    .sl-noi { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 1000px; width: 100%; margin: 0 auto; font-size: 1.5rem; overflow: auto; }
+    .sl-chu { color: #93c5fd; font-size: 1rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 12px; }
+    .sl-de { margin-bottom: 20px; line-height: 1.6; }
+    .sl-dap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; }
+    .sl-op { padding: 10px 14px; border-radius: 10px; background: #1e293b; }
+    .sl-op.dung { background: #14532d; color: #dcfce7; }
+    .sl-lg { margin-top: 18px; padding: 12px 16px; border-left: 4px solid #60a5fa; background: #1e293b; border-radius: 8px; font-size: 1.1rem; }
+    .sl-nut { display: flex; gap: 10px; justify-content: center; }
+    .sl-nut button { background: #1e40af; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+    .sl-nut button[data-sl="dap"] { background: #334155; }
+    @media (max-width: 640px) { .sl-dap { grid-template-columns: 1fr; } .sl-noi { font-size: 1.15rem; } }
+  </style>
   <script>
     import katex from 'katex';
     import { NGAN_HANG as data } from '../../data/nganhang.js';
@@ -135,6 +164,61 @@ const u = (p) => import.meta.env.BASE_URL + p;
       }).join('\n\n');
       return `% Đề Toán ${lop}, mã đề ${maDe}, ${cau.length} câu\n${khoi}\n`;
     };
+
+    // Phiếu trả lời trắc nghiệm (in ra giấy, có ô tô đáp án A–D)
+    const phieuHtml = () => {
+      const { maDe, lop, cau } = deHienTai;
+      const dong = cau.map((q, i) => `<tr><td class="ph-so">${i + 1}</td>${KY.map((k) => `<td><span class="ph-o"></span></td>`).join('')}</tr>`).join('');
+      return `<div class="ph-tieu">PHIẾU TRẢ LỜI TRẮC NGHIỆM</div>
+        <div class="ph-thong">Họ và tên: ……………………………………………… &nbsp; Lớp: ………… &nbsp; Toán ${lop} · Mã đề ${maDe}</div>
+        <table class="ph-bang"><thead><tr><th>Câu</th>${KY.map((k) => `<th>${k}</th>`).join('')}</tr></thead><tbody>${dong}</tbody></table>`;
+    };
+    $('#phieuBtn').addEventListener('click', () => {
+      if (!deHienTai || !deHienTai.cau.length) { alert('Hãy trộn đề trước.'); return; }
+      let wrap = document.getElementById('phieu-wrap');
+      if (!wrap) { wrap = document.createElement('div'); wrap.id = 'phieu-wrap'; document.body.appendChild(wrap); }
+      wrap.innerHTML = phieuHtml();
+      document.body.classList.add('in-phieu');
+      const xong = () => { document.body.classList.remove('in-phieu'); window.removeEventListener('afterprint', xong); };
+      window.addEventListener('afterprint', xong);
+      window.print();
+    });
+
+    // Trình chiếu: từng câu một, mũi tên hoặc phím ←/→, Space để hiện đáp án, Esc để thoát
+    let slideIdx = 0, slideDa = false, slideEl = null;
+    const veSlide = () => {
+      if (!slideEl || !deHienTai) return;
+      const q = deHienTai.cau[slideIdx];
+      slideEl.querySelector('.sl-noi').innerHTML =
+        `<div class="sl-chu">${q.chuong}</div><div class="sl-de">${tex(q.h)}</div>` +
+        `<div class="sl-dap">${q.p.map((x, k) => `<div class="sl-op${slideDa && k === q.d ? ' dung' : ''}"><b>${KY[k]}.</b> ${tex(x)}</div>`).join('')}</div>` +
+        (slideDa ? `<div class="sl-lg">${tex(q.g)}</div>` : '');
+      slideEl.querySelector('.sl-so').textContent = `Câu ${slideIdx + 1} / ${deHienTai.cau.length}`;
+    };
+    const dongSlide = () => { if (slideEl) { slideEl.remove(); slideEl = null; } document.removeEventListener('keydown', phimSlide); };
+    const phimSlide = (e) => {
+      if (e.key === 'Escape') dongSlide();
+      else if (e.key === 'ArrowRight') { slideIdx = Math.min(slideIdx + 1, deHienTai.cau.length - 1); slideDa = false; veSlide(); }
+      else if (e.key === 'ArrowLeft') { slideIdx = Math.max(slideIdx - 1, 0); slideDa = false; veSlide(); }
+      else if (e.key === ' ') { e.preventDefault(); slideDa = !slideDa; veSlide(); }
+    };
+    $('#trinhChieu').addEventListener('click', () => {
+      if (!deHienTai || !deHienTai.cau.length) { alert('Hãy trộn đề trước.'); return; }
+      slideIdx = 0; slideDa = false;
+      slideEl = document.createElement('div'); slideEl.className = 'sl-overlay';
+      slideEl.innerHTML = '<div class="sl-top"><span class="sl-so"></span><button type="button" class="sl-dong">Đóng (Esc)</button></div><div class="sl-noi"></div><div class="sl-nut"><button type="button" data-sl="-1">◀ Câu trước</button><button type="button" data-sl="dap">Hiện / ẩn đáp án (Space)</button><button type="button" data-sl="1">Câu sau ▶</button></div>';
+      document.body.appendChild(slideEl);
+      slideEl.addEventListener('click', (e) => {
+        if (e.target.closest('.sl-dong')) { dongSlide(); return; }
+        const b = e.target.closest('[data-sl]'); if (!b) return;
+        const v = b.dataset.sl;
+        if (v === 'dap') slideDa = !slideDa;
+        else { slideIdx = Math.max(0, Math.min(deHienTai.cau.length - 1, slideIdx + Number(v))); slideDa = false; }
+        veSlide();
+      });
+      document.addEventListener('keydown', phimSlide);
+      veSlide();
+    });
 
     $('#tron').addEventListener('click', tronDe);
     $('#maDe').addEventListener('keydown', (e) => { if (e.key === 'Enter') tronDe(); });
