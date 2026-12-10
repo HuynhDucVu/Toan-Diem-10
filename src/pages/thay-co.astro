@@ -2,6 +2,21 @@
 import Layout from '../layouts/Layout.astro';
 import { GV } from '../data/chuongtrinh.js';
 const u = (p) => import.meta.env.BASE_URL + p;
+const tienIch = [
+  { href: 'ngan-hang/', icon: '📚', ten: 'Ngân hàng câu hỏi', mo: 'Lọc theo lớp và chương; tìm toàn văn trong đề, đáp án, lời giải.' },
+  { href: 'tron-de/', icon: '🔀', ten: 'Trộn đề theo ma trận', mo: 'Chọn số câu theo chương, mã đề, chọn câu tay, câu tương tự, nạp và tải danh sách mã câu, in phiếu trả lời A–D, trình chiếu từng câu, xuất .tex.' },
+  { href: 'soan-thao/', icon: '✏️', ten: 'Soạn thảo câu hỏi', mo: 'Soạn câu có công thức, xem trước, lưu trên trình duyệt, xuất .tex hoặc JSON.' },
+  { href: 'bang-xet-dau/', icon: '📊', ten: 'Bảng xét dấu', mo: 'Nhập các nhân tử ax + b ở tử và mẫu, lập bảng xét dấu của cả biểu thức.' },
+  { href: 'do-thi/', icon: '📈', ten: 'Đồ thị và bảng biến thiên', mo: 'Parabol, đỉnh, bảng biến thiên; miền nghiệm bất phương trình bậc nhất hai ẩn.' },
+  { href: 've-hinh/', icon: '📐', ten: 'Vẽ hình GeoGebra', mo: 'Đồ thị hàm số, hình học phẳng, hình không gian 3D trên trình duyệt.' },
+];
+const dangLam = [
+  'Chấm tự luận tự động bằng AI',
+  'Nhận dạng đề từ file PDF hoặc ảnh (OCR)',
+  'Xuất đề ra Word và Excel',
+  'Chấm phiếu trả lời trắc nghiệm bằng ảnh quét',
+  'Trình chiếu bằng Beamer (LaTeX)',
+];
 const cn = [
   { icon: '⚙️', ten: 'Từ LaTeX lên web', mo: 'Đề soạn theo khung ex (trắc nghiệm, đúng/sai, trả lời ngắn, tự luận) tự chuyển thành trang làm bài, hình TikZ thành ảnh nét.' },
   { icon: '🔐', ten: 'Đăng nhập học sinh', mo: 'Bắt buộc họ tên, lớp, email trước khi làm; khoá thông tin trong lúc làm bài.' },
@@ -18,6 +33,12 @@ const cn = [
     <p>Bộ công cụ DE-ONLINE: thả thư mục đề LaTeX vào, chạy một lệnh là có trang làm bài, bảng điểm và thống kê.</p>
   </div></section>
   <div class="khung" style="padding-top:28px">
+    <h2>🧰 Tiện ích soạn và in đề (chạy trên trình duyệt)</h2>
+    <div class="luoi">{tienIch.map((c) => (<a class="the" href={u(c.href)} style="text-decoration:none;color:inherit"><div class="bieu-tuong" style="background:#e0f2fe">{c.icon}</div><h3>{c.ten}</h3><p>{c.mo}</p></a>))}</div>
+    <h2 style="margin-top:28px">⏳ Đang làm</h2>
+    <p class="chu-nho">Các tính năng sau có trong ứng dụng soạn đề trên máy tính, nhưng cần máy chủ hoặc thư viện riêng nên chưa đưa lên trang này.</p>
+    <ul>{dangLam.map((x) => <li>{x}</li>)}</ul>
+    <h2 style="margin-top:28px">🛠 Hệ thống đề online</h2>
     <div class="luoi">{cn.map((c) => (<div class="the"><div class="bieu-tuong" style="background:#ede9fe">{c.icon}</div><h3>{c.ten}</h3><p>{c.mo}</p></div>))}</div>
     <section class="dai-mau">
       <div><h2>Muốn dùng cho trường, tổ chuyên môn?</h2><p>Liên hệ để được hướng dẫn cài đặt và chia sẻ bộ công cụ.</p></div>
