@@ -1,0 +1,227 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const u = (p) => import.meta.env.BASE_URL + p;
+---
+<Layout title="Toán 9 · Ôn thi vào lớp 10" moTa="Ôn thi vào lớp 10: tóm tắt kiến thức Toán 9 kèm công thức, luyện trắc nghiệm có đáp án, đề ôn 45 phút có đồng hồ và công cụ giải phương trình, rút gọn căn, hệ phương trình.">
+  <section class="trang-dau"><div class="khung">
+    <div class="duong-dan"><a href={u('')}>Trang chủ</a> / Toán 9 · Ôn thi vào lớp 10</div>
+    <h1>🎯 Toán 9 · Ôn thi vào lớp 10</h1>
+    <p>Tóm tắt kiến thức, luyện trắc nghiệm có đáp án, đề ôn 45 phút có đồng hồ và các công cụ tính nhanh. Chạy hoàn toàn trên trình duyệt.</p>
+  </div></section>
+
+  <div class="khung" style="padding-top:24px">
+    <div class="loc tab9" role="tablist" style="gap:8px;flex-wrap:wrap">
+      <button class="dang" data-tab="kien-thuc" type="button">📘 Kiến thức</button>
+      <button data-tab="luyen" type="button">✍️ Luyện tập</button>
+      <button data-tab="de" type="button">⏱ Đề ôn 45 phút</button>
+      <button data-tab="cong-cu" type="button">🧮 Công cụ</button>
+    </div>
+
+    <!-- Kiến thức -->
+    <section data-pane="kien-thuc" class="pane">
+      <div id="ktList" class="luoi" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px"></div>
+    </section>
+
+    <!-- Luyện tập -->
+    <section data-pane="luyen" class="pane" hidden>
+      <div class="loc" style="gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px">
+        <label>Chương <select id="lcChuong"></select></label>
+        <span class="chu-nho" id="lcTien"></span>
+      </div>
+      <ol class="nc-ds" id="lcDs"></ol>
+    </section>
+
+    <!-- Đề ôn 45 phút -->
+    <section data-pane="de" class="pane" hidden>
+      <div class="header9">
+        <div class="loc" style="gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px">
+          <span class="dong-ho" id="dhDe">45:00</span>
+          <button class="nut nut-chinh" id="dhBat" type="button">Bắt đầu đề mới</button>
+          <button class="nut nut-phu" id="dhNop" type="button" disabled>Nộp bài</button>
+          <span class="chu-nho" id="dhTrangThai"></span>
+        </div>
+      </div>
+      <ol class="nc-ds" id="deDs"></ol>
+      <div id="deKq" class="ket-qua" hidden></div>
+    </section>
+
+    <!-- Công cụ -->
+    <section data-pane="cong-cu" class="pane" hidden>
+      <div class="luoi" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:16px">
+        <div class="the">
+          <h3>Phương trình bậc hai</h3>
+          <p class="chu-nho">Nhập $a x^2+bx+c=0$. Hiển thị Δ, nghiệm và kiểm tra Vi-ét.</p>
+          <div class="o-nhap"><label>a <input id="qa" type="text" value="1"></label><label>b <input id="qb" type="text" value="-5"></label><label>c <input id="qc" type="text" value="6"></label></div>
+          <button class="nut nut-chinh" id="qGiai" type="button">Giải</button>
+          <div class="kq" id="qKq"></div>
+        </div>
+        <div class="the">
+          <h3>Rút gọn căn bậc hai</h3>
+          <p class="chu-nho">Đưa căn bậc hai của n về dạng a√b, với b không chia hết cho số chính phương nào lớn hơn 1.</p>
+          <div class="o-nhap"><label>n <input id="cn" type="number" min="1" max="99999" value="72"></label></div>
+          <button class="nut nut-chinh" id="cnGiai" type="button">Rút gọn</button>
+          <div class="kq" id="cnKq"></div>
+        </div>
+        <div class="the">
+          <h3>Hệ hai phương trình</h3>
+          <p class="chu-nho">Nhập $a_1x+b_1y=c_1$ và $a_2x+b_2y=c_2$ (hệ số nguyên).</p>
+          <div class="o-nhap"><label>a₁ <input id="ha1" type="text" value="1"></label><label>b₁ <input id="hb1" type="text" value="1"></label><label>c₁ <input id="hc1" type="text" value="5"></label></div>
+          <div class="o-nhap"><label>a₂ <input id="ha2" type="text" value="1"></label><label>b₂ <input id="hb2" type="text" value="-1"></label><label>c₂ <input id="hc2" type="text" value="1"></label></div>
+          <button class="nut nut-chinh" id="hGiai" type="button">Giải hệ</button>
+          <div class="kq" id="hKq"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    import katex from 'katex';
+    import { CHUONG9, BANK9 } from '../../data/lop9.js';
+
+    const $ = (s) => document.querySelector(s);
+    const KY = ['A', 'B', 'C', 'D'];
+    const tex = (t) => (t || '').split(/(\$[^$]+\$)/g).map((p) => /^\$[^$]+\$$/.test(p) ? katex.renderToString(p.slice(1, -1), { throwOnError: false }) : p.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('');
+    const mathTex = (t) => katex.renderToString(t, { throwOnError: false, displayMode: false });
+
+    // Chuyển tab
+    document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-tab]').forEach((x) => x.classList.toggle('dang', x === b));
+      document.querySelectorAll('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== b.dataset.tab; });
+    }));
+
+    // Kiến thức
+    $('#ktList').innerHTML = CHUONG9.map((c) => `<div class="the"><div class="chu-nho">${c.khoi}</div><h3>${c.so} · ${c.ten}</h3><ul style="list-style:none;padding:0;margin:8px 0">${c.congThuc.map(([ten, cong]) => `<li style="margin:8px 0"><b>${ten}:</b><div>${mathTex(cong)}</div></li>`).join('')}</ul></div>`).join('');
+
+    // Luyện tập
+    const chuongSel = $('#lcChuong');
+    chuongSel.innerHTML = '<option value="">Tất cả chương</option>' + CHUONG9.map((c) => `<option value="${c.so}">${c.so} · ${c.ten}</option>`).join('');
+    const daTra = {};
+    const veLuyen = () => {
+      const cs = chuongSel.value;
+      const ds = BANK9.filter((q) => !cs || q.mang === cs);
+      const dung = ds.filter((q) => daTra[q.id] !== undefined && daTra[q.id] === q.d).length;
+      const tra = ds.filter((q) => daTra[q.id] !== undefined).length;
+      $('#lcTien').textContent = `${ds.length} câu · đã làm ${tra}, đúng ${dung}`;
+      $('#lcDs').innerHTML = ds.map((q) => {
+        const st = daTra[q.id];
+        const ops = q.p.map((x, k) => {
+          let cls = 'ex-opt';
+          if (st !== undefined) { if (k === q.d) cls += ' ex-dung'; else if (k === st) cls += ' ex-sai'; }
+          return `<button class="${cls}" data-luyen="${q.id}" data-k="${k}"${st !== undefined ? ' disabled' : ''}><span class="ex-chu">${KY[k]}</span><span>${tex(x)}</span></button>`;
+        }).join('');
+        return `<li class="nc-cau"><span class="nc-chu-de">${CHUONG9.find((c) => c.so === q.mang).ten}</span><div class="nc-de">${tex(q.h)}</div><div class="ex-mc">${ops}</div>${st !== undefined ? `<div class="nc-da">${st === q.d ? '✅ Đúng' : '❌ Sai'} · Lời giải: ${tex(q.g)}</div>` : ''}</li>`;
+      }).join('');
+    };
+    chuongSel.addEventListener('change', veLuyen);
+    $('#lcDs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-luyen]'); if (!b) return;
+      daTra[b.dataset.luyen] = +b.dataset.k; veLuyen();
+    });
+    veLuyen();
+
+    // Đề ôn 45 phút: 10 câu ngẫu nhiên, đồng hồ đếm ngược
+    let deHienTai = null, conLai = 45 * 60, dhId = null;
+    const dongHo = () => {
+      $('#dhDe').textContent = `${String(Math.floor(conLai / 60)).padStart(2, '0')}:${String(conLai % 60).padStart(2, '0')}`;
+      $('#dhDe').classList.toggle('sap-het', conLai <= 300);
+    };
+    const xaoTron = (mang) => { const a = mang.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const veDe = (nopXong) => {
+      $('#deDs').innerHTML = deHienTai.map((q, i) => {
+        const st = q.tl;
+        const ops = q.p.map((x, k) => {
+          let cls = 'ex-opt';
+          if (nopXong) { if (k === q.d) cls += ' ex-dung'; else if (k === st) cls += ' ex-sai'; }
+          else if (st === k) cls += ' ex-chon';
+          return `<button class="${cls}" data-de="${i}" data-k="${k}"${nopXong ? ' disabled' : ''}><span class="ex-chu">${KY[k]}</span><span>${tex(x)}</span></button>`;
+        }).join('');
+        return `<li class="nc-cau"><span class="nc-chu-de">${CHUONG9.find((c) => c.so === q.mang).ten}</span><div class="nc-de">${tex(q.h)}</div><div class="ex-mc">${ops}</div>${nopXong ? `<div class="nc-da">Lời giải: ${tex(q.g)}</div>` : ''}</li>`;
+      }).join('');
+    };
+    $('#dhBat').addEventListener('click', () => {
+      deHienTai = xaoTron(BANK9).slice(0, 10).map((q) => ({ ...q, tl: undefined }));
+      conLai = 45 * 60; dongHo();
+      if (dhId) clearInterval(dhId);
+      dhId = setInterval(() => { conLai--; dongHo(); if (conLai <= 0) { clearInterval(dhId); nop(); } }, 1000);
+      $('#dhNop').disabled = false; $('#deKq').hidden = true; $('#dhTrangThai').textContent = 'Đang làm bài';
+      veDe(false);
+    });
+    $('#deDs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-de]'); if (!b || !deHienTai || $('#dhNop').disabled) return;
+      deHienTai[+b.dataset.de].tl = +b.dataset.k; veDe(false);
+    });
+    const nop = () => {
+      if (!deHienTai) return;
+      if (dhId) clearInterval(dhId);
+      const dung = deHienTai.filter((q) => q.tl === q.d).length;
+      const chua = deHienTai.filter((q) => q.tl === undefined).length;
+      $('#dhNop').disabled = true; $('#dhTrangThai').textContent = 'Đã nộp bài';
+      $('#deKq').hidden = false;
+      $('#deKq').innerHTML = `<h3>Kết quả: ${dung}/${deHienTai.length} câu đúng</h3><p class="chu-nho">${chua ? `Còn ${chua} câu chưa làm. ` : ''}Thời gian còn lại: ${$('#dhDe').textContent}</p>`;
+      veDe(true);
+    };
+    $('#dhNop').addEventListener('click', nop);
+
+    // Công cụ: phương trình bậc hai
+    const soVao = (id) => Number($(id).value.trim());
+    const fmt = (v) => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : (Math.round(v * 10000) / 10000).toString().replace('.', ','));
+    const phanSo = (tu, mau) => {
+      if (mau < 0) { tu = -tu; mau = -mau; }
+      const g = (x, y) => (y ? g(y, x % y) : Math.abs(x));
+      const uoc = g(tu, mau) || 1;
+      tu /= uoc; mau /= uoc;
+      return mau === 1 ? String(tu) : (tu === 0 ? '0' : `\\dfrac{${tu}}{${mau}}`);
+    };
+    $('#qGiai').addEventListener('click', () => {
+      const a = soVao('#qa'), b = soVao('#qb'), c = soVao('#qc');
+      if ([a, b, c].some((x) => Number.isNaN(x))) { $('#qKq').innerHTML = 'Nhập số hợp lệ.'; return; }
+      if (a === 0) { $('#qKq').innerHTML = 'Hệ số $a$ phải khác 0.'; return; }
+      const D = b * b - 4 * a * c;
+      let html = `<p>$\\Delta=b^2-4ac=${D}$</p>`;
+      if (D < 0) html += '<p>Phương trình vô nghiệm trên tập số thực.</p>';
+      else if (D === 0) html += `<p>Nghiệm kép: $x=${phanSo(-b, 2 * a)}$</p>`;
+      else {
+        const s = Math.sqrt(D);
+        const x1 = (-b + s) / (2 * a), x2 = (-b - s) / (2 * a);
+        const exact = Number.isInteger(s) ? `$x_1=${phanSo(-b + s, 2 * a)},\\ x_2=${phanSo(-b - s, 2 * a)}$` : `$x_1\\approx${fmt(x1)},\\ x_2\\approx${fmt(x2)}$`;
+        html += `<p>${exact}</p>`;
+        html += `<p class="chu-nho">Kiểm tra Vi-ét: tổng $=${fmt(x1 + x2)}$ (đúng $-b/a=${fmt(-b / a)}$), tích $=${fmt(x1 * x2)}$ (đúng $c/a=${fmt(c / a)}$).</p>`;
+      }
+      $('#qKq').innerHTML = html;
+      if (window.renderMathInElement) { /* KaTeX render: dùng hàm tex bên dưới */ }
+      $('#qKq').innerHTML = $('#qKq').innerHTML.replace(/\$([^$]+)\$/g, (_, t) => katex.renderToString(t, { throwOnError: false }));
+    });
+
+    // Rút gọn căn
+    $('#cnGiai').addEventListener('click', () => {
+      const n = Math.floor(soVao('#cn'));
+      if (!(n >= 1)) { $('#cnKq').innerHTML = 'Nhập số nguyên dương.'; return; }
+      let k = Math.floor(Math.sqrt(n)); while (k * k > n) k--; while ((k + 1) * (k + 1) <= n) k++;
+      if (k * k === n) { $('#cnKq').innerHTML = katex.renderToString(`\\sqrt{${n}}=${k}`, { throwOnError: false }); return; }
+      let a = 1, b = n;
+      for (let t = Math.floor(Math.sqrt(n)); t >= 2; t--) { if (n % (t * t) === 0) { a = t; b = n / (t * t); break; } }
+      const ketQua = a === 1 ? `\\sqrt{${b}}` : `${a}\\sqrt{${b}}`;
+      $('#cnKq').innerHTML = katex.renderToString(`\\sqrt{${n}}=${ketQua}`, { throwOnError: false });
+    });
+
+    // Hệ hai phương trình (quy tắc Cramer)
+    $('#hGiai').addEventListener('click', () => {
+      const a1 = soVao('#ha1'), b1 = soVao('#hb1'), c1 = soVao('#hc1'), a2 = soVao('#ha2'), b2 = soVao('#hb2'), c2 = soVao('#hc2');
+      if ([a1, b1, c1, a2, b2, c2].some((x) => Number.isNaN(x) || !Number.isInteger(x))) { $('#hKq').innerHTML = 'Nhập hệ số là số nguyên.'; return; }
+      const D = a1 * b2 - a2 * b1, Dx = c1 * b2 - c2 * b1, Dy = a1 * c2 - a2 * c1;
+      let html;
+      if (D !== 0) html = `<p>$x=${phanSo(Dx, D)},\\quad y=${phanSo(Dy, D)}$</p>`;
+      else if (Dx === 0 && Dy === 0) html = '<p>$D=0$: hệ có vô số nghiệm hoặc vô nghiệm, cần xét tỉ lệ các hệ số.</p>';
+      else html = '<p>$D=0$ và $D_x$ hoặc $D_y$ khác 0: hệ vô nghiệm.</p>';
+      $('#hKq').innerHTML = html.replace(/\$([^$]+)\$/g, (_, t) => katex.renderToString(t, { throwOnError: false }));
+    });
+  </script>
+
+  <style is:global>
+    .tab9 button { padding: 8px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; cursor: pointer; }
+    .tab9 button.dang { background: #1e40af; color: #fff; border-color: #1e40af; }
+    .dong-ho { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #1e40af; min-width: 100px; }
+    .dong-ho.sap-het { color: #b91c1c; }
+    .ket-qua { background: #eff6ff; border: 2px solid #93c5fd; border-radius: 14px; padding: 16px 20px; margin-top: 16px; }
+  </style>
+</Layout>
